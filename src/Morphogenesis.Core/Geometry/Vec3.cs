@@ -31,10 +31,15 @@ public readonly struct Vec3
 
     public static double Distance(Vec3 a, Vec3 b)
     {
+        return Math.Sqrt(DistanceSquared(a, b));
+    }
+
+    public static double DistanceSquared(Vec3 a, Vec3 b)
+    {
         double dx = a.X - b.X;
         double dy = a.Y - b.Y;
         double dz = a.Z - b.Z;
-        return Math.Sqrt(dx * dx + dy * dy + dz * dz);
+        return dx * dx + dy * dy + dz * dz;
     }
 
     /// <summary>

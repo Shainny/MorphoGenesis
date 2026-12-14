@@ -77,4 +77,39 @@ public class SimulationTests
         var result = new Simulation().Run(genome, SimulationOptions.Default);
         Assert.Equal(1, result.Cells[1].Position.X);
     }
+
+    [Fact]
+    public void CollisionCancelsDivisionAndStopsFutureDivisions()
+    {
+        var genome = new Genome { Name = "collide" };
+        genome.Genes.Add(new Gene(new Vec3(1, 0, 0), 1, 1));
+        genome.Genes.Add(new Gene(new Vec3(-1, 0, 0), 0, 1));
+        var result = new Simulation().Run(genome, new SimulationOptions { MaxCycles = 10, MaxCells = 8192 });
+
+        Assert.Equal(2, result.Cells.Count);
+        Assert.Equal(0, result.Cells[1].Energy);
+    }
+
+    [Fact]
+    public void NoTwoCellsShareTheSamePosition()
+    {
+        var genome = new Genome { Name = "star" };
+        genome.Genes.Add(new Gene(new Vec3(1, 0, 0), 1, 5));
+        genome.Genes.Add(new Gene(new Vec3(1, 0, 0), 1, 3));
+        genome.Genes.Add(new Gene(new Vec3(0, 1, 0), 2, 3));
+        genome.Genes.Add(new Gene(new Vec3(0, -1, 0), 3, 3));
+        genome.Genes.Add(new Gene(new Vec3(0, 0, 1), 4, 3));
+        genome.Genes.Add(new Gene(new Vec3(0, 0, -1), 5, 3));
+        var result = new Simulation().Run(genome, new SimulationOptions { MaxCycles = 12, MaxCells = 8192 });
+
+        Assert.True(result.Cells.Count > 10, $"expected a developed organism, got {result.Cells.Count} cells");
+        for (int i = 0; i < result.Cells.Count; i++)
+        {
+            for (int j = i + 1; j < result.Cells.Count; j++)
+            {
+                double distance = Vec3.Distance(result.Cells[i].Position, result.Cells[j].Position);
+                Assert.True(distance >= 0.5, $"cells {i} and {j} overlap (distance {distance})");
+            }
+        }
+    }
 }

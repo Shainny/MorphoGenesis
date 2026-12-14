@@ -22,6 +22,9 @@ ES modules).
 
 ## How it works
 
+- Divisions follow the collision rule: a division into an occupied position
+  is cancelled and the dividing cell stops dividing for good (cells are
+  processed in creation order; children become obstacles immediately).
 - Cells are drawn as depth-sorted discs; hue encodes the birth cycle (recent
   cells are greener), lightness encodes depth.
 - Evolution runs in batches of generations through `setInterval` (2

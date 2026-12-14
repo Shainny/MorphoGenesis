@@ -1,12 +1,65 @@
 /*
  * Deterministic development engine - faithful port of
- * Morphogenesis.Core.Simulation (C#). See that module for the exact rules.
+ * Morphogenesis.Core.Simulations (C#). See that module for the exact rules.
+ *
+ * Collision rule: a division whose target position already hosts (or closely
+ * approaches) another cell is cancelled, and the dividing cell loses all its
+ * remaining energy. Divisions are processed in creation order and children
+ * become obstacles immediately, so development stays deterministic.
  */
 (function (root) {
     'use strict';
 
     var Morpho = root.Morpho = root.Morpho || {};
     var Vec3 = Morpho.Vec3;
+
+    var COLLISION_RADIUS_RATIO = 0.5;
+
+    function createOccupancyGrid(spacing) {
+        return {
+            spacing: spacing,
+            minDistanceSquared: spacing * COLLISION_RADIUS_RATIO * spacing * COLLISION_RADIUS_RATIO,
+            buckets: new Map()
+        };
+    }
+
+    function bucketKey(grid, position) {
+        return Math.floor(position.x / grid.spacing) + ',' +
+            Math.floor(position.y / grid.spacing) + ',' +
+            Math.floor(position.z / grid.spacing);
+    }
+
+    function gridAdd(grid, position) {
+        var key = bucketKey(grid, position);
+        var bucket = grid.buckets.get(key);
+        if (!bucket) {
+            bucket = [];
+            grid.buckets.set(key, bucket);
+        }
+        bucket.push(position);
+    }
+
+    function gridOccupied(grid, position) {
+        var cx = Math.floor(position.x / grid.spacing);
+        var cy = Math.floor(position.y / grid.spacing);
+        var cz = Math.floor(position.z / grid.spacing);
+        for (var dx = -1; dx <= 1; dx++) {
+            for (var dy = -1; dy <= 1; dy++) {
+                for (var dz = -1; dz <= 1; dz++) {
+                    var bucket = grid.buckets.get((cx + dx) + ',' + (cy + dy) + ',' + (cz + dz));
+                    if (!bucket) {
+                        continue;
+                    }
+                    for (var i = 0; i < bucket.length; i++) {
+                        if (Vec3.distanceSquared(bucket[i], position) < grid.minDistanceSquared) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
 
     Morpho.Simulation = function () {
     };
@@ -29,6 +82,8 @@
             birthCycle: 0,
             parentIndex: -1
         }];
+        var occupancy = createOccupancyGrid(genome.cellSpacing);
+        gridAdd(occupancy, cells[0].position);
         var hitCellLimit = false;
         var cycle;
         for (cycle = 0; cycle < maxCycles; cycle++) {
@@ -50,8 +105,14 @@
                 } else {
                     direction = Vec3.normalize(direction);
                 }
+                var childPosition = Vec3.add(cell.position, Vec3.scale(direction, genome.cellSpacing));
+                if (gridOccupied(occupancy, childPosition)) {
+                    cell.energy = 0;
+                    continue;
+                }
+                gridAdd(occupancy, childPosition);
                 cells.push({
-                    position: Vec3.add(cell.position, Vec3.scale(direction, genome.cellSpacing)),
+                    position: childPosition,
                     programCounter: gene.startIndex,
                     energy: gene.divisions,
                     birthCycle: cycle + 1,
@@ -70,10 +131,16 @@
 
     /*
      * Incremental variant used by the viewer for smooth animation.
-     * state = { cells, cycle } and is advanced one cycle per call.
+     * state = { cells, cycle, occupancy } and is advanced one cycle per call.
      * Returns false when growth is over.
      */
     Morpho.Simulation.prototype.step = function (genome, state, maxCells) {
+        if (!state.occupancy) {
+            state.occupancy = createOccupancyGrid(genome.cellSpacing);
+            for (var s = 0; s < state.cells.length; s++) {
+                gridAdd(state.occupancy, state.cells[s].position);
+            }
+        }
         var cells = state.cells;
         var count = cells.length;
         var anyDivision = false;
@@ -92,8 +159,14 @@
             } else {
                 direction = Vec3.normalize(direction);
             }
+            var childPosition = Vec3.add(cell.position, Vec3.scale(direction, genome.cellSpacing));
+            if (gridOccupied(state.occupancy, childPosition)) {
+                cell.energy = 0;
+                continue;
+            }
+            gridAdd(state.occupancy, childPosition);
             cells.push({
-                position: Vec3.add(cell.position, Vec3.scale(direction, genome.cellSpacing)),
+                position: childPosition,
                 programCounter: gene.startIndex,
                 energy: gene.divisions,
                 birthCycle: state.cycle + 1,
@@ -116,7 +189,8 @@
                 birthCycle: 0,
                 parentIndex: -1
             }],
-            cycle: 0
+            cycle: 0,
+            occupancy: null
         };
     };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
