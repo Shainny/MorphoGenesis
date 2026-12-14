@@ -23,7 +23,7 @@ const jobs = [
         file: 'sphere-evolved.json',
         target: Morpho.TargetShapes.sphere(3),
         options: {
-            genomeLength: 24, populationSize: 80, generations: 150,
+            genomeLength: 24, populationSize: 80, generations: 250,
             maxCycles: 48, maxCells: 600, maxDivisions: 6, targetPoints: 100, seed: 1234
         }
     },
@@ -31,7 +31,7 @@ const jobs = [
         file: 'box-evolved.json',
         target: Morpho.TargetShapes.box(5),
         options: {
-            genomeLength: 24, populationSize: 80, generations: 150,
+            genomeLength: 24, populationSize: 80, generations: 250,
             maxCycles: 48, maxCells: 600, maxDivisions: 6, targetPoints: 100, seed: 4321
         }
     }

@@ -24,7 +24,9 @@ external dependencies).
 - `Simulation/SimulationOptions.cs` - `MaxCycles`, `MaxCells` safety bounds.
 - `Evolution/TargetShapes.cs` - deterministic point-cloud samplers
   (sphere / box / cylinder) behind `ITargetShape`.
-- `Evolution/Fitness.cs` - symmetric mean nearest-neighbor score (0 = perfect).
+- `Evolution/Fitness.cs` - symmetric mean nearest-neighbor score (0 = perfect),
+  plus a penalty on collision-blocked divisions when scoring a full
+  development (`SimulationResult`).
 - `Evolution/GaOptions.cs`, `Evolution/GeneticAlgorithm.cs` - the genetic
   algorithm (elitism, tournament, one-point crossover, per-gene mutation) and
   `Evolve(progress)` with early-stop callback.

@@ -96,7 +96,8 @@
                 var development = develop(population[j].genome, options);
                 population[j].fitness = Morpho.Fitness.evaluate(
                     development.cells.map(function (cell) { return cell.position; }),
-                    targetPoints);
+                    targetPoints,
+                    development.blockedDivisions);
             }
             population.sort(function (a, b) { return a.fitness - b.fitness; });
         }

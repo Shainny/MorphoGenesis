@@ -12,7 +12,7 @@ ES modules).
 | `js/morpho.js` | `Morpho` namespace, `Vec3`, deterministic PRNG (mulberry32) |
 | `js/genome.js` | Genome model + JSON import/export (same schema as the C# engine) |
 | `js/simulation.js` | Faithful port of `Morphogenesis.Core.Simulations` (`run` + incremental `step`) |
-| `js/fitness.js` | Target shapes (sphere/box/cylinder) + symmetric fitness |
+| `js/fitness.js` | Target shapes (sphere/box/cylinder) + symmetric fitness with a collision-blocked divisions penalty |
 | `js/ga.js` | Genetic algorithm with one-generation steps (`GaRunner`) to animate without blocking the UI |
 | `js/viewer3d.js` | Orthographic 3D rendering on a 2D canvas (orbit, pinch zoom, depth sorting) |
 | `js/samples.js` | Built-in example genomes |
@@ -31,7 +31,8 @@ ES modules).
   generations per tick): the UI stays responsive and the fitness chart
   updates live.
 - The fitness displayed under "Development" is the score of the full
-  development of the current genome against the selected target.
+  development of the current genome against the selected target, including
+  the penalty on collision-blocked divisions.
 
 ## Rules
 

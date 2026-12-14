@@ -87,6 +87,7 @@ test('collision cancels division and stops future divisions', () => {
     const result = new Morpho.Simulation().run(genome, { maxCycles: 10, maxCells: 8192 });
     assert(result.cells.length === 2, `expected 2 cells, got ${result.cells.length}`);
     assert(result.cells[1].energy === 0, 'blocked cell should have lost all its energy');
+    assert(result.blockedDivisions === 1, `expected 1 blocked division, got ${result.blockedDivisions}`);
 });
 
 test('no two cells share the same position', () => {
@@ -152,6 +153,20 @@ test('sphere target points lie on the sphere', () => {
 test('fitness is zero for identical clouds', () => {
     const points = Morpho.TargetShapes.sphere(2).samplePoints(20);
     close(Morpho.Fitness.evaluate(points, points), 0, 1e-12);
+});
+
+test('fitness penalizes collision-blocked divisions', () => {
+    const genome = new Morpho.Genome('collide', 1, [
+        new Morpho.Gene(Vec3.create(1, 0, 0), 1, 1),
+        new Morpho.Gene(Vec3.create(-1, 0, 0), 0, 1)
+    ]);
+    const development = new Morpho.Simulation().run(genome, { maxCycles: 10, maxCells: 8192 });
+    const points = Morpho.TargetShapes.sphere(2).samplePoints(20);
+    const positions = development.cells.map(function (cell) { return cell.position; });
+    const plain = Morpho.Fitness.evaluate(positions, points);
+    const penalized = Morpho.Fitness.evaluate(positions, points, development.blockedDivisions);
+    assert(development.blockedDivisions === 1, 'expected 1 blocked division');
+    assert(penalized > plain, `penalized fitness ${penalized} should exceed plain shape score ${plain}`);
 });
 
 test('genetic algorithm improves fitness on a sphere target', () => {

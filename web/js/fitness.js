@@ -102,13 +102,26 @@
     /*
      * 0 = perfect match, larger is worse.
      * score = mean(cell -> nearest target) + mean(target -> nearest cell)
+     *
+     * When the number of collision-blocked divisions of the development is
+     * given, it adds a penalty so genomes whose lineages stop early (leaving
+     * parts of the genome unexpressed) are pushed out of the population:
+     *   score += 1.0 * blocked / (divisions + blocked)
+     * where divisions = cells.length - 1 (each division creates one cell).
      */
     Morpho.Fitness = {
-        evaluate: function (cells, targetPoints) {
+        blockedDivisionPenalty: 1.0,
+        evaluate: function (cells, targetPoints, blockedDivisions) {
             if (!cells || cells.length === 0 || !targetPoints || targetPoints.length === 0) {
                 return Infinity;
             }
-            return meanNearestDistance(cells, targetPoints) + meanNearestDistance(targetPoints, cells);
+            var score = meanNearestDistance(cells, targetPoints) + meanNearestDistance(targetPoints, cells);
+            var blocked = blockedDivisions || 0;
+            var attempts = cells.length - 1 + blocked;
+            if (attempts > 0) {
+                score += Morpho.Fitness.blockedDivisionPenalty * blocked / attempts;
+            }
+            return score;
         }
     };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

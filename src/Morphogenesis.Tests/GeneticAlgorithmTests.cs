@@ -49,6 +49,24 @@ public class GeneticAlgorithmTests
         Assert.Equal(first.BestFitness, second.BestFitness, 9);
     }
 
+    [Fact]
+    public void FitnessPenalizesBlockedDivisions()
+    {
+        var genome = new Genome { Name = "collide" };
+        genome.Genes.Add(new Gene(new Vec3(1, 0, 0), 1, 1));
+        genome.Genes.Add(new Gene(new Vec3(-1, 0, 0), 0, 1));
+        SimulationResult development = new Simulation().Run(
+            genome,
+            new SimulationOptions { MaxCycles = 10, MaxCells = 8192 });
+        var targetPoints = TargetShapes.Sphere(2.0).SamplePoints(20);
+
+        Assert.Equal(1, development.BlockedDivisions);
+        double plain = Fitness.Evaluate(development.Positions(), targetPoints);
+        double penalized = Fitness.Evaluate(development, targetPoints);
+        Assert.True(penalized > plain,
+            $"penalized fitness {penalized} should exceed plain shape score {plain}");
+    }
+
     private static double FitnessOfRandomIndividual(ITargetShape target, GaOptions options)
     {
         GaResult randomResult = new GeneticAlgorithm(target, options).Evolve(progress: (_, _) => true);
@@ -56,6 +74,6 @@ public class GeneticAlgorithmTests
         SimulationResult development = new Simulation().Run(
             random,
             new SimulationOptions { MaxCycles = options.MaxCycles, MaxCells = options.MaxCells });
-        return Fitness.Evaluate(development.Positions(), target.SamplePoints(options.TargetPoints));
+        return Fitness.Evaluate(development, target.SamplePoints(options.TargetPoints));
     }
 }
