@@ -1,4 +1,5 @@
 using Morphogenesis.Core.Genetics;
+using Morphogenesis.Core.Geometry;
 
 namespace Morphogenesis.Core.Simulations;
 
