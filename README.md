@@ -50,13 +50,19 @@ valid.
 2. It creates a child at `position + direction * cellSpacing`. The child
    receives the gene's `startIndex` (program counter) and `divisions`
    (energy).
-3. The parent moves to the next gene and loses one unit of energy.
-4. A cell created during a cycle only acts from the next cycle. The
+3. **Collision rule:** if that target position already hosts another cell
+   (closer than half the cell spacing), the division is cancelled and the
+   dividing cell loses all its remaining energy: it stops dividing for good.
+4. The parent moves to the next gene and loses one unit of energy.
+5. A cell created during a cycle only acts from the next cycle. The
    simulation stops after `maxCycles`, when no cell can divide anymore, or at
    the cell limit.
 
-The simulation is fully deterministic: a given genome always produces the
-same organism.
+Divisions are scheduled by **order of appearance**: cells are processed in
+creation order, and children become obstacles as soon as they are created.
+Combined with the pure, seeded-free simulation core, this makes the
+simulation fully deterministic: a given genome always produces the same
+organism.
 
 ## Fitness (comparison against a target shape)
 

@@ -15,7 +15,12 @@ external dependencies).
 - `Simulation/Cell.cs` - position, program counter, energy (remaining
   divisions), birth cycle, parent index.
 - `Simulation/Simulation.cs` - the deterministic development engine
-  (`Run(genome, options)`).
+  (`Run(genome, options)`), including the collision rule: a division into an
+  occupied position is cancelled and the dividing cell stops dividing for
+  good. Divisions are processed in creation order.
+- `Simulation/OccupancyGrid.cs` - spatial hash grid (3x3x3 bucket
+  neighborhood, collision threshold = half the cell spacing) backing the
+  collision rule at constant lookup cost.
 - `Simulation/SimulationOptions.cs` - `MaxCycles`, `MaxCells` safety bounds.
 - `Evolution/TargetShapes.cs` - deterministic point-cloud samplers
   (sphere / box / cylinder) behind `ITargetShape`.

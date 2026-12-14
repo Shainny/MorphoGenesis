@@ -38,20 +38,19 @@
             }
         },
         star: {
-            label: '6-branch star',
+            label: '5-branch star',
             genome: {
                 format: 'morphogenesis.genome',
                 version: 1,
                 name: 'star',
                 cellSpacing: 1,
                 genes: [
-                    { direction: [1, 0, 0], startIndex: 1, divisions: 6 },
+                    { direction: [1, 0, 0], startIndex: 1, divisions: 5 },
                     { direction: [1, 0, 0], startIndex: 1, divisions: 3 },
-                    { direction: [-1, 0, 0], startIndex: 2, divisions: 3 },
-                    { direction: [0, 1, 0], startIndex: 3, divisions: 3 },
-                    { direction: [0, -1, 0], startIndex: 4, divisions: 3 },
-                    { direction: [0, 0, 1], startIndex: 5, divisions: 3 },
-                    { direction: [0, 0, -1], startIndex: 6, divisions: 3 }
+                    { direction: [0, 1, 0], startIndex: 2, divisions: 3 },
+                    { direction: [0, -1, 0], startIndex: 3, divisions: 3 },
+                    { direction: [0, 0, 1], startIndex: 4, divisions: 3 },
+                    { direction: [0, 0, -1], startIndex: 5, divisions: 3 }
                 ]
             }
         }

@@ -10,6 +10,7 @@
 | JSON import/export | `Genome/GenomeJson.cs` |
 | Cell model | `Simulation/Cell.cs` |
 | Development engine | `Simulation/Simulation.cs` |
+| Collision detection (occupancy grid) | `Simulation/OccupancyGrid.cs` |
 | Run bounds | `Simulation/SimulationOptions.cs` |
 | Target shape samplers | `Evolution/TargetShapes.cs` |
 | Fitness score | `Evolution/Fitness.cs` |
@@ -27,6 +28,9 @@
 
 ## Do not
 
+- Do not change the collision semantics (cancellation + cell stops dividing,
+  order of appearance) without mirroring the change in `web/js/simulation.js`
+  and both test suites.
 - Do not add external dependencies (System.Text.Json is enough).
 - Do not change the JSON schema without bumping `Genome.Version` and updating
   both engines and their tests.

@@ -12,6 +12,14 @@ namespace Morphogenesis.Core.Simulations;
 ///   - the child inherits the start index and division count of the gene;
 ///   - the parent moves to the next gene and loses one unit of energy.
 /// Cells without energy stop dividing. Children only act from the next cycle.
+///
+/// Collision rule: if the target position of a division already hosts (or
+/// closely approaches) another cell, the division is cancelled and the
+/// dividing cell loses all its remaining energy: it stops dividing for good.
+/// Divisions are processed in creation order (order of appearance), and
+/// children become obstacles as soon as they are created, so the whole
+/// development stays deterministic.
+///
 /// The simulation stops when MaxCycles is reached, when no cell can divide,
 /// or when the cell limit is hit.
 /// </summary>
@@ -30,6 +38,8 @@ public sealed class Simulation
         genome.Validate();
 
         var cells = new List<Cell> { new Cell(Geometry.Vec3.Zero, 0, 1, 0, -1) };
+        var occupancy = new OccupancyGrid(genome.CellSpacing);
+        occupancy.Add(cells[0].Position);
         bool hitCellLimit = false;
         int cycle;
         for (cycle = 0; cycle < options.MaxCycles; cycle++)
@@ -58,8 +68,15 @@ public sealed class Simulation
                 {
                     direction = direction.Normalized();
                 }
+                Vec3 childPosition = cell.Position + direction * genome.CellSpacing;
+                if (occupancy.IsOccupied(childPosition))
+                {
+                    cell.Energy = 0;
+                    continue;
+                }
+                occupancy.Add(childPosition);
                 var child = new Cell(
-                    cell.Position + direction * genome.CellSpacing,
+                    childPosition,
                     gene.StartIndex,
                     gene.Divisions,
                     cycle + 1,

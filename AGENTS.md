@@ -37,6 +37,11 @@ authoritative in-repository copy and must be kept in sync.
    a seeded RNG. Same seed + same genome => same result, per engine.
 3. **Safety bounds.** Every run must respect `MaxCycles` / `MaxCells` and
    terminate for any valid genome.
+4. **Collision rule.** A division whose target position already hosts
+   another cell (closer than half the cell spacing) is cancelled, and the
+   dividing cell loses all its remaining energy. Divisions are processed in
+   creation order (order of appearance); children become obstacles as soon
+   as they are created.
 
 ## Build / test commands
 

@@ -79,6 +79,35 @@ test('cell limit is enforced', () => {
     assert(result.hitCellLimit === true, 'hitCellLimit should be true');
 });
 
+test('collision cancels division and stops future divisions', () => {
+    const genome = new Morpho.Genome('collide', 1, [
+        new Morpho.Gene(Vec3.create(1, 0, 0), 1, 1),
+        new Morpho.Gene(Vec3.create(-1, 0, 0), 0, 1)
+    ]);
+    const result = new Morpho.Simulation().run(genome, { maxCycles: 10, maxCells: 8192 });
+    assert(result.cells.length === 2, `expected 2 cells, got ${result.cells.length}`);
+    assert(result.cells[1].energy === 0, 'blocked cell should have lost all its energy');
+});
+
+test('no two cells share the same position', () => {
+    const genome = new Morpho.Genome('star', 1, [
+        new Morpho.Gene(Vec3.create(1, 0, 0), 1, 5),
+        new Morpho.Gene(Vec3.create(1, 0, 0), 1, 3),
+        new Morpho.Gene(Vec3.create(0, 1, 0), 2, 3),
+        new Morpho.Gene(Vec3.create(0, -1, 0), 3, 3),
+        new Morpho.Gene(Vec3.create(0, 0, 1), 4, 3),
+        new Morpho.Gene(Vec3.create(0, 0, -1), 5, 3)
+    ]);
+    const result = new Morpho.Simulation().run(genome, { maxCycles: 12, maxCells: 8192 });
+    assert(result.cells.length > 10, `expected a developed organism, got ${result.cells.length} cells`);
+    for (let i = 0; i < result.cells.length; i++) {
+        for (let j = i + 1; j < result.cells.length; j++) {
+            const distance = Vec3.distance(result.cells[i].position, result.cells[j].position);
+            assert(distance >= 0.5, `cells ${i} and ${j} overlap (distance ${distance})`);
+        }
+    }
+});
+
 test('genome JSON round trip preserves genes', () => {
     const genome = new Morpho.Genome('test', 0.5, [
         new Morpho.Gene(Vec3.create(1, 0, 0), 3, 2),

@@ -31,10 +31,13 @@
             return Math.sqrt(Morpho.Vec3.lengthSquared(a));
         },
         distance: function (a, b) {
+            return Math.sqrt(Morpho.Vec3.distanceSquared(a, b));
+        },
+        distanceSquared: function (a, b) {
             var dx = a.x - b.x;
             var dy = a.y - b.y;
             var dz = a.z - b.z;
-            return Math.sqrt(dx * dx + dy * dy + dz * dz);
+            return dx * dx + dy * dy + dz * dz;
         },
         normalize: function (a) {
             var length = Morpho.Vec3.length(a);
