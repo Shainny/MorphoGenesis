@@ -67,7 +67,8 @@
     /*
      * Runs a full development and returns
      * { cells: [{position, programCounter, energy, birthCycle, parentIndex}],
-     *   cyclesRun, hitCellLimit, blockedDivisions }.
+     *   cyclesRun, hitCellLimit, blockedDivisions, readGenes, expressedGenes,
+     *   stoppedNaturally }.
      */
     Morpho.Simulation.prototype.run = function (genome, options) {
         options = options || {};
@@ -84,6 +85,10 @@
         }];
         var occupancy = createOccupancyGrid(genome.cellSpacing);
         gridAdd(occupancy, cells[0].position);
+        var readGenes = new Array(genome.genes.length);
+        for (var g = 0; g < readGenes.length; g++) {
+            readGenes[g] = false;
+        }
         var hitCellLimit = false;
         var blockedDivisions = 0;
         var cycle;
@@ -100,6 +105,7 @@
                     break;
                 }
                 var gene = genome.geneAt(cell.programCounter);
+                readGenes[cell.programCounter] = true;
                 var direction = gene.direction;
                 if (Vec3.lengthSquared(direction) < 1e-12) {
                     direction = Vec3.unitX();
@@ -128,7 +134,21 @@
                 break;
             }
         }
-        return { cells: cells, cyclesRun: cycle, hitCellLimit: hitCellLimit, blockedDivisions: blockedDivisions };
+        var expressedGenes = 0;
+        for (var r = 0; r < readGenes.length; r++) {
+            if (readGenes[r]) {
+                expressedGenes += 1;
+            }
+        }
+        return {
+            cells: cells,
+            cyclesRun: cycle,
+            hitCellLimit: hitCellLimit,
+            blockedDivisions: blockedDivisions,
+            readGenes: readGenes,
+            expressedGenes: expressedGenes,
+            stoppedNaturally: !hitCellLimit && cycle < maxCycles
+        };
     };
 
     /*

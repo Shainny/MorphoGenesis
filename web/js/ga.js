@@ -24,6 +24,8 @@
             tournamentSize: 3,
             targetPoints: 100,
             blockedDivisionPenalty: 0.8,
+            unexpressedGenePenalty: 0.5,
+            runawayGrowthPenalty: 1.0,
             seed: 1234
         };
     };
@@ -95,11 +97,15 @@
         function evaluateAll() {
             for (var j = 0; j < population.length; j++) {
                 var development = develop(population[j].genome, options);
-                population[j].fitness = Morpho.Fitness.evaluate(
-                    development.cells.map(function (cell) { return cell.position; }),
+                population[j].fitness = Morpho.Fitness.evaluateDevelopment(
+                    development,
+                    population[j].genome,
                     targetPoints,
-                    development.blockedDivisions,
-                    options.blockedDivisionPenalty);
+                    {
+                        blockedDivisionPenalty: options.blockedDivisionPenalty,
+                        unexpressedGenePenalty: options.unexpressedGenePenalty,
+                        runawayGrowthPenalty: options.runawayGrowthPenalty
+                    });
             }
             population.sort(function (a, b) { return a.fitness - b.fitness; });
         }

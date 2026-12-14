@@ -21,7 +21,10 @@ namespace Morphogenesis.Core.Simulations;
 /// development stays deterministic.
 ///
 /// The simulation stops when MaxCycles is reached, when no cell can divide,
-/// or when the cell limit is hit.
+/// or when the cell limit is hit. A development that ends because no cell
+/// can divide anymore (before MaxCycles, without hitting the cell limit)
+/// stopped naturally; one that runs until a bound is hit is considered
+/// runaway. The result also reports which genes were read at least once.
 /// </summary>
 public sealed class Simulation
 {
@@ -40,6 +43,7 @@ public sealed class Simulation
         var cells = new List<Cell> { new Cell(Geometry.Vec3.Zero, 0, 1, 0, -1) };
         var occupancy = new OccupancyGrid(genome.CellSpacing);
         occupancy.Add(cells[0].Position);
+        var readGenes = new bool[genome.Count];
         bool hitCellLimit = false;
         int blockedDivisions = 0;
         int cycle;
@@ -60,6 +64,7 @@ public sealed class Simulation
                     break;
                 }
                 Gene gene = genome[cell.ProgramCounter];
+                readGenes[cell.ProgramCounter] = true;
                 Vec3 direction = gene.Direction;
                 if (direction.LengthSquared < 1e-12)
                 {
@@ -93,6 +98,12 @@ public sealed class Simulation
                 break;
             }
         }
-        return new SimulationResult(cells, cycle, hitCellLimit, blockedDivisions);
+        return new SimulationResult(
+            cells,
+            cycle,
+            hitCellLimit,
+            blockedDivisions,
+            readGenes,
+            stoppedNaturally: !hitCellLimit && cycle < options.MaxCycles);
     }
 }

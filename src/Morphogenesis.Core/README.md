@@ -17,7 +17,10 @@ external dependencies).
 - `Simulation/Simulation.cs` - the deterministic development engine
   (`Run(genome, options)`), including the collision rule: a division into an
   occupied position is cancelled and the dividing cell stops dividing for
-  good. Divisions are processed in creation order.
+  good. Divisions are processed in creation order. The returned
+  `SimulationResult` reports which genes were read (`ReadGenes`/
+  `ExpressedGenes`) and whether the development stopped naturally
+  (`StoppedNaturally`).
 - `Simulation/OccupancyGrid.cs` - spatial hash grid (3x3x3 bucket
   neighborhood, collision threshold = half the cell spacing) backing the
   collision rule at constant lookup cost.
@@ -25,9 +28,13 @@ external dependencies).
 - `Evolution/TargetShapes.cs` - deterministic point-cloud samplers
   (sphere / box / cylinder) behind `ITargetShape`.
 - `Evolution/Fitness.cs` - symmetric mean nearest-neighbor score (0 = perfect),
-  plus a penalty on collision-blocked divisions when scoring a full
-  development (`SimulationResult`); the penalty weight is configurable
-  (default 0.8, see `GaOptions.BlockedDivisionPenalty`).
+  plus three development penalties when scoring a full development
+  (`SimulationResult`): collision-blocked divisions
+  (`GaOptions.BlockedDivisionPenalty`, default 0.8), unexpressed genes
+  skipped by start-index jumps (`GaOptions.UnexpressedGenePenalty`,
+  default 0.5) and runaway growth (flat penalty,
+  `GaOptions.RunawayGrowthPenalty`, default 1.0, applied when the
+  development does not stop on its own).
 - `Evolution/GaOptions.cs`, `Evolution/GeneticAlgorithm.cs` - the genetic
   algorithm (elitism, tournament, one-point crossover, per-gene mutation) and
   `Evolve(progress)` with early-stop callback.

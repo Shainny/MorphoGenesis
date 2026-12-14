@@ -39,7 +39,9 @@ ES modules).
   even if the evolution was stopped early.
 - The fitness displayed under "Development" is the score of the full
   development of the current genome against the selected target, including
-  the penalty on collision-blocked divisions.
+  the three development penalties (collision-blocked divisions, unexpressed
+  genes, runaway growth - see the root README); the "expressed genes" stat
+  shows how many of the genome's genes were actually read.
 
 ## Rules
 

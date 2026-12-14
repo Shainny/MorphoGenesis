@@ -45,13 +45,19 @@ authoritative in-repository copy and must be kept in sync.
    dividing cell loses all its remaining energy. Divisions are processed in
    creation order (order of appearance); children become obstacles as soon
    as they are created.
-5. **Fitness blocked-division penalty.** When the fitness is computed from a
-   full development result, divisions cancelled by the collision rule add
-   `weight * blocked / (divisions + blocked)` to the score (penalizing
-   genomes whose lineages stop early and leave genes unexpressed). The
-   weight defaults to 0.8 and is configurable per engine
-   (`GaOptions.BlockedDivisionPenalty` / `GaOptions.blockedDivisionPenalty`);
-   both engines must implement the same formula and default.
+5. **Fitness development penalties.** When the fitness is computed from a
+   full development result, three penalties are added to the shape score:
+   divisions cancelled by the collision rule add
+   `weight * blocked / (divisions + blocked)` (weight defaults to 0.8);
+   genes never read because of start-index jumps add
+   `weight * unexpressed / geneCount` (weight defaults to 0.5); a
+   development that never stops on its own (hits the cell limit or runs
+   until `MaxCycles` without exhausting its cells) adds a flat penalty
+   (weight defaults to 1.0). The weights are configurable per engine
+   (`GaOptions.BlockedDivisionPenalty`, `GaOptions.UnexpressedGenePenalty`,
+   `GaOptions.RunawayGrowthPenalty` and their JS counterparts in
+   `GaOptions`); both engines must implement the same formulas, defaults
+   and knobs.
 
 ## Build / test commands
 
@@ -80,6 +86,6 @@ authoritative in-repository copy and must be kept in sync.
 
 ## Known state
 
-- CI is green: the C# solution builds and passes the xUnit suite (15/15) and
-  the JS port passes its Node suite (14/14) on GitHub Actions
+- CI is green: the C# solution builds and passes the xUnit suite (18/18) and
+  the JS port passes its Node suite (16/16) on GitHub Actions
   (`.github/workflows/ci.yml`).

@@ -76,14 +76,29 @@ The target shape is sampled as a deterministic point cloud. The score is the
 symmetric sum of mean nearest-neighbor distances:
 `mean(cell -> target) + mean(target -> cell)`. 0 means a perfect match.
 
-Divisions cancelled by the collision rule add a penalty
-(`weight * blocked / (divisions + blocked)`): a genome whose lineages are
-stopped early leaves parts of itself unexpressed, so the genetic algorithm
-pushes those genomes out of the population. The weight defaults to 0.8 and is
-configurable through the GA options (`GaOptions.BlockedDivisionPenalty` in
-C#, the "Blocked divisions penalty" input in the viewer, `--blocked-penalty`
-on the console `evolve` command; 0 disables the penalty). The penalty only
-applies when the fitness is computed from a full development result.
+When the fitness is computed from a full development result, three penalties
+complete the shape score (all weights are GA options, 0 disables a penalty):
+
+- **Collision-blocked divisions** (default 0.8):
+  `weight * blocked / (divisions + blocked)`. A genome whose lineages are
+  stopped early leaves parts of itself unexpressed, so the genetic algorithm
+  pushes those genomes out of the population.
+- **Unexpressed genes** (default 0.5): `weight * unexpressed / geneCount`.
+  Genes that are never read (skipped by the start indexes) are dead weight;
+  the penalty favors compact genomes where every gene is useful. The
+  simulation reports which genes were read (`ReadGenes` / `readGenes`).
+- **Runaway growth** (default 1.0, flat): a development that never stops on
+  its own - it runs until `MaxCycles` or the cell limit - is sanctioned;
+  a development that stops naturally, when every lineage has exhausted its
+  division budget, is left untouched. This rewards organisms that finish on
+  the target shape instead of looping forever (collisions already stop part
+  of the runaway growth; this penalty covers the rest).
+
+In the C# engine these weights live on `GaOptions`
+(`BlockedDivisionPenalty`, `UnexpressedGenePenalty`, `RunawayGrowthPenalty`),
+in the viewer on the "Blocked divisions penalty" input plus the same
+defaults, and on the console `evolve` command (`--blocked-penalty`,
+`--unexpressed-penalty`, `--runaway-penalty`).
 
 ## Genetic algorithm
 

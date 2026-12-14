@@ -34,6 +34,7 @@
             cellsCount: document.getElementById('cells-count'),
             cycleCount: document.getElementById('cycle-count'),
             blockedCount: document.getElementById('blocked-count'),
+            expressedCount: document.getElementById('expressed-count'),
             fitnessValue: document.getElementById('fitness-value'),
             targetShape: document.getElementById('target-shape'),
             targetSize: document.getElementById('target-size'),
@@ -81,6 +82,11 @@
             return parseInt(elements.cycles.value, 10);
         }
 
+        function parsePenaltyInput() {
+            var value = parseFloat(elements.evolveBlockedPenalty.value);
+            return isFinite(value) && value >= 0 ? value : Morpho.Fitness.blockedDivisionPenalty;
+        }
+
         function render() {
             viewer.render(simState.cells, targetPoints, genome.cellSpacing * 0.45);
             elements.cellsCount.textContent = String(simState.cells.length);
@@ -91,14 +97,15 @@
                 var points = target.samplePoints(150);
                 var development = simulation.run(genome, { maxCycles: elements.cycles.value, maxCells: 8192 });
                 elements.blockedCount.textContent = String(development.blockedDivisions);
+                elements.expressedCount.textContent =
+                    development.expressedGenes + '/' + genome.genes.length;
                 elements.fitnessValue.textContent = Morpho.Fitness
-                    .evaluate(
-                        development.cells.map(function (cell) { return cell.position; }),
-                        points,
-                        development.blockedDivisions,
-                        parseFloat(elements.evolveBlockedPenalty.value))
+                    .evaluateDevelopment(development, genome, points, {
+                        blockedDivisionPenalty: parsePenaltyInput()
+                    })
                     .toFixed(3);
             } else {
+                elements.expressedCount.textContent = '-';
                 elements.fitnessValue.textContent = '-';
             }
         }
