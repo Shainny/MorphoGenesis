@@ -96,7 +96,7 @@
         }
 
         function updateGenomeInfo() {
-            elements.genomeInfo.textContent = genome.name + ' - ' + genome.genes.length + ' gènes';
+            elements.genomeInfo.textContent = genome.name + ' - ' + genome.genes.length + ' genes';
             if (elements.sampleSelect.value !== 'file') {
                 var sampleKeys = Object.keys(Morpho.Samples);
                 for (var i = 0; i < sampleKeys.length; i++) {
@@ -122,7 +122,7 @@
                 clearInterval(playTimer);
                 playTimer = null;
             }
-            elements.play.textContent = 'Lecture';
+            elements.play.textContent = 'Play';
         }
 
         function tick() {
@@ -176,7 +176,7 @@
         });
         var customOption = document.createElement('option');
         customOption.value = 'custom';
-        customOption.textContent = 'Personnalisé';
+        customOption.textContent = 'Custom';
         elements.sampleSelect.appendChild(customOption);
 
         elements.sampleSelect.addEventListener('change', function () {
@@ -196,7 +196,7 @@
                 try {
                     loadGenomeObject(JSON.parse(reader.result));
                 } catch (error) {
-                    alert('Génome invalide : ' + error.message);
+                    alert('Invalid genome: ' + error.message);
                 }
             };
             reader.readAsText(file);
@@ -252,7 +252,7 @@
         elements.evolveRun.addEventListener('click', function () {
             var target = currentTarget();
             if (!target) {
-                alert('Choisissez d\'abord une forme cible (case "Afficher la cible" cochée).');
+                alert('Pick a target shape first (check the "Show target" box).');
                 return;
             }
             stopEvolution();
@@ -271,7 +271,7 @@
                     runner.step();
                 }
                 elements.evolveProgress.textContent =
-                    'génération ' + runner.generation() + ' / ' + runner.totalGenerations();
+                    'generation ' + runner.generation() + ' / ' + runner.totalGenerations();
                 elements.evolveBest.textContent = runner.best().fitness.toFixed(4);
                 drawChart();
                 if (runner.done()) {

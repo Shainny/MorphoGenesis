@@ -15,6 +15,19 @@ evolves genomes whose development approximates a target shape.
 | `web/` | Zero-build browser viewer + faithful JS port of the engine | `web/README.md`, `web/AGENTS.md` |
 | `scripts/evolve-samples.mjs` | Regenerates `web/genomes/*.json` example genomes | - |
 
+## Project rules (binding for every agent, human or AI)
+
+1. **AI commit prefix.** Every AI must start its commit messages with its
+   name in brackets, e.g. `[Mistral]`, `[Claude]`, `[Codex]`.
+   Example: `[Mistral] Add collision handling to the simulation`.
+2. **Language policy.** Code, comments, documentation, README files and
+   AGENTS.md files must be written in English. User-facing UI strings should
+   be English too unless explicitly decided otherwise.
+
+These rules are also recorded in the Vibe Code project rules. Agents cannot
+edit the Vibe platform project rules themselves: this AGENTS.md is the
+authoritative in-repository copy and must be kept in sync.
+
 ## Key invariants
 
 1. **Two engines, one format.** `src/Morphogenesis.Core` (C#) and `web/js`

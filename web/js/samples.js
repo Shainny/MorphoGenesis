@@ -10,7 +10,7 @@
 
     Morpho.Samples = {
         chain: {
-            label: 'Filament (ligne)',
+            label: 'Filament (line)',
             genome: {
                 format: 'morphogenesis.genome',
                 version: 1,
@@ -22,7 +22,7 @@
             }
         },
         branch: {
-            label: 'Arbre ramifié',
+            label: 'Branched tree',
             genome: {
                 format: 'morphogenesis.genome',
                 version: 1,
@@ -38,7 +38,7 @@
             }
         },
         star: {
-            label: 'Étoile 6 branches',
+            label: '6-branch star',
             genome: {
                 format: 'morphogenesis.genome',
                 version: 1,
