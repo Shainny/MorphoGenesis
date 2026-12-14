@@ -1,42 +1,41 @@
-# web - visualiseur et moteur JS
+# web - viewer and JS engine
 
-Moteur de simulation et visualiseur web **sans aucun build** : ouvrir
-`index.html` dans un navigateur (desktop ou Android), y compris en
-`file://` (scripts classiques, pas de modules ES).
+Simulation engine and web viewer with **no build step**: open `index.html`
+in a browser (desktop or Android), even from `file://` (classic scripts, no
+ES modules).
 
-## Fichiers
+## Files
 
-| Fichier | Rôle |
+| File | Purpose |
 |---|---|
-| `index.html` | UI complète (canvas 3D + panneau de contrôle), styles inclus |
-| `js/morpho.js` | Espace de noms `Morpho`, `Vec3`, PRNG déterministe (mulberry32) |
-| `js/genome.js` | Modèle génome + import/export JSON (même schéma que le C#) |
-| `js/simulation.js` | Port fidèle de `Morphogenesis.Core.Simulation` (`run` + `step` incrémental) |
-| `js/fitness.js` | Formes cibles (sphère/cube/cylindre) + fitness symétrique |
-| `js/ga.js` | Algorithme génétique pas-à-pas (`GaRunner`) pour animer sans bloquer l'UI |
-| `js/viewer3d.js` | Rendu 3D orthographique sur canvas 2D (orbite, zoom/pincement, tri en profondeur) |
-| `js/samples.js` | Génomes d'exemple embarqués |
-| `js/app.js` | Câblage de l'UI (lecture/pas à pas, cible, GA, import/export) |
-| `genomes/*.json` | Génomes évolués prêts à importer |
-| `tests/engine.test.mjs` | Tests Node du moteur : `node web/tests/engine.test.mjs` |
+| `index.html` | Full UI (3D canvas + control panel), styles included |
+| `js/morpho.js` | `Morpho` namespace, `Vec3`, deterministic PRNG (mulberry32) |
+| `js/genome.js` | Genome model + JSON import/export (same schema as the C# engine) |
+| `js/simulation.js` | Faithful port of `Morphogenesis.Core.Simulations` (`run` + incremental `step`) |
+| `js/fitness.js` | Target shapes (sphere/box/cylinder) + symmetric fitness |
+| `js/ga.js` | Genetic algorithm with one-generation steps (`GaRunner`) to animate without blocking the UI |
+| `js/viewer3d.js` | Orthographic 3D rendering on a 2D canvas (orbit, pinch zoom, depth sorting) |
+| `js/samples.js` | Built-in example genomes |
+| `js/app.js` | UI wiring (play/step, target, GA, import/export) |
+| `genomes/*.json` | Ready-to-import evolved genomes |
+| `tests/engine.test.mjs` | Node tests for the engine: `node web/tests/engine.test.mjs` |
 
-## Fonctionnement
+## How it works
 
-- Les cellules sont dessinées comme des disques triés par profondeur ; la
-  couleur encode le cycle de naissance (les cellules récentes sont plus
-  vertes), la luminosité encode la profondeur.
-- L'évolution tourne par lots de générations via `setInterval` (2 générations
-  par tick) : l'UI reste réactive, la courbe de fitness se met à jour.
-- La fitness affichée sous « Développement » est celle du développement
-  complet du génome courant face à la cible sélectionnée.
+- Cells are drawn as depth-sorted discs; hue encodes the birth cycle (recent
+  cells are greener), lightness encodes depth.
+- Evolution runs in batches of generations through `setInterval` (2
+  generations per tick): the UI stays responsive and the fitness chart
+  updates live.
+- The fitness displayed under "Development" is the score of the full
+  development of the current genome against the selected target.
 
-## Règles
+## Rules
 
-- Ce moteur est un **port fidèle** du C# (`src/Morphogenesis.Core`) : toute
-  modification des règles de division ou du format JSON doit être répercutée
-  des deux côtés et dans les deux suites de tests.
-- Pas de framework, pas de dépendance, pas d'étape de build : les scripts
-  doivent rester exécutables à la fois dans le navigateur (globalThis) et
-  sous Node (`require`).
-- Voir `AGENTS.md` de ce dossier et le `README.md` racine pour le schéma JSON
-  et les règles de simulation.
+- This engine is a **faithful port** of the C# code
+  (`src/Morphogenesis.Core`): any change to the division rules or the JSON
+  format must be applied on both sides and in both test suites.
+- No framework, no dependency, no build step: the scripts must stay runnable
+  both in the browser (globalThis) and under Node (`require`).
+- See `AGENTS.md` in this folder and the root `README.md` for the JSON schema
+  and the simulation rules.

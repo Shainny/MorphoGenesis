@@ -1,30 +1,30 @@
-# Morphogenèse
+# Morphogenesis
 
-Simulateur de formation d'organismes par division cellulaire, inspiré de
-[LVBCell](https://github.com/Eclion/LVBCell). Une cellule lit séquentiellement
-les gènes d'un génome ; chaque gène code la direction de division (vecteur 3D),
-l'index de départ dans le génome de la cellule fille et le nombre de divisions
-de cette fille. Au fil des cycles, un amas de cellules se développe et forme
-une structure 3D. Un algorithme génétique recherche ensuite les génomes dont
-le développement approche une forme cible (sphère, cube, cylindre).
+A cell-division organism formation simulator, inspired by
+[LVBCell](https://github.com/Eclion/LVBCell). A cell reads the genes of a
+genome sequentially; each gene encodes the division direction (3D vector),
+the start index in the genome for the child cell, and the number of divisions
+that child may perform. Cycle after cycle, a cell cluster grows into a 3D
+structure. A genetic algorithm then searches for genomes whose development
+approaches a target shape (sphere, box, cylinder).
 
-## Contenu du dépôt
+## Repository layout
 
-| Module | Rôle |
+| Module | Purpose |
 |---|---|
-| `src/Morphogenesis.Core` | Moteur C# : génome, cellules, simulation, formes cibles, fitness, algorithme génétique, import/export JSON |
-| `src/Morphogenesis.Console` | CLI .NET : `simulate` (développer un génome) et `evolve` (recherche d'un génome cible) |
-| `src/Morphogenesis.Tests` | Tests xUnit du moteur C# |
-| `web/` | Visualiseur web autonome (HTML/JS, zéro build) : même moteur porté en JavaScript, rendu 3D sur canvas, GA interactif dans le navigateur |
-| `scripts/evolve-samples.mjs` | Régénère les génomes d'exemple évolués de `web/genomes/` |
+| `src/Morphogenesis.Core` | C# engine: genome, cells, simulation, target shapes, fitness, genetic algorithm, JSON import/export |
+| `src/Morphogenesis.Console` | .NET CLI: `simulate` (develop a genome) and `evolve` (search a genome for a target shape) |
+| `src/Morphogenesis.Tests` | xUnit suite for the C# engine |
+| `web/` | Zero-build web viewer (HTML/JS): same engine ported to JavaScript, 3D canvas rendering, interactive GA in the browser |
+| `scripts/evolve-samples.mjs` | Regenerates the evolved example genomes in `web/genomes/` |
 
-## Le format de génome (JSON lisible)
+## The genome format (human readable JSON)
 
 ```json
 {
   "format": "morphogenesis.genome",
   "version": 1,
-  "name": "ma-forme",
+  "name": "my-shape",
   "cellSpacing": 1.0,
   "genes": [
     { "direction": [1, 0, 0], "startIndex": 1, "divisions": 4 },
@@ -33,78 +33,86 @@ le développement approche une forme cible (sphère, cube, cylindre).
 }
 ```
 
-- `direction` : direction (normalisée à la lecture) dans laquelle la cellule
-  qui lit ce gène crée sa fille.
-- `startIndex` : index du premier gène que lira la cellule fille.
-- `divisions` : nombre de divisions que pourra effectuer la cellule fille
-  (0 = cellule différenciée, qui ne se divise plus).
-- Forme abrégée acceptée à l'import : `[x, y, z, startIndex, divisions]`.
+- `direction`: direction (normalized on read) in which the cell reading this
+  gene creates its child.
+- `startIndex`: index of the first gene the child cell will read.
+- `divisions`: number of divisions the child cell may perform
+  (0 = differentiated cell, which stops dividing).
+- A terse form is accepted on import: `[x, y, z, startIndex, divisions]`.
 
-Les program counters rebouclent sur le génome (`index % longueur`), donc tout
-index est valide.
+Program counters wrap around the genome (`index % length`), so any index is
+valid.
 
-## Règles de simulation (un cycle)
+## Simulation rules (one cycle)
 
-1. Chaque cellule vivante (dans l'ordre de création) ayant encore de
-   l'énergie lit le gène situé à son program counter.
-2. Elle crée une fille à `position + direction * cellSpacing`. La fille
-   reçoit `startIndex` (program counter) et `divisions` (énergie).
-3. La cellule mère passe au gène suivant et perd une unité d'énergie.
-4. Une cellule créée n'agit qu'au cycle suivant. La simulation s'arrête après
-   `maxCycles`, quand plus aucune cellule ne peut se diviser, ou au plafond
-   de cellules.
+1. Every living cell with energy left (in creation order) reads the gene at
+   its program counter.
+2. It creates a child at `position + direction * cellSpacing`. The child
+   receives the gene's `startIndex` (program counter) and `divisions`
+   (energy).
+3. The parent moves to the next gene and loses one unit of energy.
+4. A cell created during a cycle only acts from the next cycle. The
+   simulation stops after `maxCycles`, when no cell can divide anymore, or at
+   the cell limit.
 
-La simulation est entièrement déterministe : un génome donné produit toujours
-le même organisme.
+The simulation is fully deterministic: a given genome always produces the
+same organism.
 
-## Fitness (comparaison à une forme cible)
+## Fitness (comparison against a target shape)
 
-La forme cible est échantillonnée en nuage de points déterministe. Le score est
-la somme symétrique des distances moyennes au plus proche voisin :
-`moyenne(cellule -> cible) + moyenne(cible -> cellule)`. 0 = forme parfaite.
+The target shape is sampled as a deterministic point cloud. The score is the
+symmetric sum of mean nearest-neighbor distances:
+`mean(cell -> target) + mean(target -> cell)`. 0 means a perfect match.
 
-## Algorithme génétique
+## Genetic algorithm
 
-Population de génomes de longueur fixe, élitisme, sélection par tournoi,
-croisement en un point sur le tableau de gènes, mutation par gène (bruit
-gaussien sur la direction, ou nouvel index de départ, ou nouveau nombre de
-divisions). Tout est déterministe via une graine.
+Fixed-length genome population, elitism, tournament selection, one-point
+crossover on the gene array, per-gene mutation (Gaussian noise on the
+direction, or a new start index, or a new division count). Everything is
+seed-reproducible.
 
-## Utilisation
+## Usage
 
-### Moteur C# (.NET 8)
+### C# engine (.NET 8)
 
 ```bash
 dotnet build Morphogenesis.sln
 dotnet test  Morphogenesis.sln
 
-# Développer un génome et exporter les cellules
+# Develop a genome and export the cells
 dotnet run --project src/Morphogenesis.Console -- simulate --genome web/genomes/sphere-evolved.json --cycles 40 --out cells.json
 
-# Évoluer vers une forme cible
+# Evolve toward a target shape
 dotnet run --project src/Morphogenesis.Console -- evolve --target sphere --size 3 --population 80 --generations 150 --out best-genome.json
 ```
 
-### Visualiseur web (aucun build requis)
+### Web viewer (no build required)
 
-Ouvrir `web/index.html` dans un navigateur (fonctionne aussi sur Android, et
-directement en `file://`). On y trouve :
+Open `web/index.html` in a browser (works on Android too, directly from
+`file://`). It provides:
 
-- animation du développement cycle par cycle (lecture, pas à pas, reset) ;
-- pivoter en glissant, zoomer à la molette ou en pinchant ;
-- affichage de la forme cible (sphère / cube / cylindre) et fitness en direct ;
-- import/export du génome en JSON ;
-- lancement de l'algorithme génétique dans le navigateur, avec courbe de
-  fitness, puis réutilisation du meilleur génome.
+- cycle-by-cycle development animation (play, step, reset);
+- drag to rotate, wheel or pinch to zoom;
+- target shape display (sphere / box / cylinder) with live fitness;
+- genome import/export as JSON;
+- the genetic algorithm running in the browser, with a fitness chart, and a
+  button to reuse the best genome.
 
-Tests du moteur JS : `node web/tests/engine.test.mjs`.
+JS engine tests: `node web/tests/engine.test.mjs`.
 
-## État et limites connues
+## CI
 
-- Le C# compile et passe la suite xUnit en CI (12/12) ; le port JS passe ses
-  12 tests Node. Les deux moteurs appliquent les mêmes règles.
-- La fitness en force brute est en O(n·m) : rester raisonnable sur la
-  population, les générations et le plafond de cellules.
-- Les graines ne donnent pas les mêmes résultats entre le GA C# et le GA JS
-  (générateurs aléatoires différents) ; le déterminisme est garanti par
-  moteur, pas entre moteurs.
+GitHub Actions (`.github/workflows/ci.yml`) builds the C# solution and runs
+both test suites (xUnit and the Node engine tests) on every push and pull
+request.
+
+## Known state and limitations
+
+- CI is green: the C# solution builds and passes the xUnit suite (12/12), and
+  the JS port passes its Node suite (12/12). Both engines implement the same
+  rules.
+- The brute-force fitness is O(n*m): keep population, generations and cell
+  limits reasonable.
+- Seeds do not produce identical results between the C# GA and the JS GA
+  (different random generators); determinism holds per engine, not across
+  engines.

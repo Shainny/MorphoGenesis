@@ -46,15 +46,15 @@
 
     Morpho.Genome.prototype.validate = function () {
         if (!this.genes || this.genes.length === 0) {
-            throw new Error('Un génome doit contenir au moins un gène.');
+            throw new Error('A genome must contain at least one gene.');
         }
         for (var i = 0; i < this.genes.length; i++) {
             var gene = this.genes[i];
             if (gene.divisions < 0) {
-                throw new Error('Le gène ' + i + ' a un nombre de divisions négatif.');
+                throw new Error('Gene ' + i + ' has a negative division count.');
             }
             if (gene.startIndex < 0) {
-                throw new Error('Le gène ' + i + ' a un index de départ négatif.');
+                throw new Error('Gene ' + i + ' has a negative start index.');
             }
         }
         return this;
@@ -63,7 +63,7 @@
     Morpho.Genome.fromJson = function (json) {
         var data = typeof json === 'string' ? JSON.parse(json) : json;
         if (!data || !Array.isArray(data.genes) || data.genes.length === 0) {
-            throw new Error('Génome JSON invalide : aucun gène.');
+            throw new Error('Invalid genome JSON: no genes.');
         }
         var genes = data.genes.map(function (raw) {
             var direction;

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Morphogenèse - simulateur de division cellulaire</title>
+<title>Morphogenesis - cell division simulator</title>
 <style>
     :root {
         --bg: #101319;
@@ -132,66 +132,66 @@
 </head>
 <body>
 <header>
-    <h1>Morphogenèse</h1>
-    <span>division cellulaire guidée par un génome - glisser pour pivoter, molette / pincer pour zoomer</span>
+    <h1>Morphogenesis</h1>
+    <span>cell division driven by a genome - drag to rotate, wheel / pinch to zoom</span>
 </header>
 <main>
     <canvas id="viewport"></canvas>
     <div id="panel">
         <section>
-            <h2>Génome</h2>
-            <label for="sample-select">Exemples</label>
+            <h2>Genome</h2>
+            <label for="sample-select">Samples</label>
             <select id="sample-select"></select>
-            <label for="load-file">Importer (JSON)</label>
+            <label for="load-file">Import (JSON)</label>
             <input type="file" id="load-file" accept=".json,application/json">
-            <button id="save-genome">Exporter le génome</button>
+            <button id="save-genome">Export genome</button>
             <div class="stats"><span id="genome-info">-</span></div>
         </section>
 
         <section>
-            <h2>Développement</h2>
-            <button id="play-btn">Lecture</button>
-            <button id="step-btn">Cycle +1</button>
-            <button id="reset-btn">Réinitialiser</button>
-            <label for="cycles-slider">Cycles maximum : <span id="cycles-value">40</span></label>
+            <h2>Development</h2>
+            <button id="play-btn">Play</button>
+            <button id="step-btn">Step +1 cycle</button>
+            <button id="reset-btn">Reset</button>
+            <label for="cycles-slider">Max cycles: <span id="cycles-value">40</span></label>
             <input type="range" id="cycles-slider" min="1" max="120" value="40">
             <div class="stats">
-                <span>cellules <b id="cells-count">1</b></span>
+                <span>cells <b id="cells-count">1</b></span>
                 <span>cycle <b id="cycle-count">0</b></span>
                 <span>fitness <b id="fitness-value">-</b></span>
             </div>
         </section>
 
         <section>
-            <h2>Forme cible</h2>
-            <label for="target-shape">Forme</label>
+            <h2>Target shape</h2>
+            <label for="target-shape">Shape</label>
             <select id="target-shape">
-                <option value="none">Aucune</option>
-                <option value="sphere">Sphère</option>
-                <option value="box">Cube</option>
-                <option value="cylinder">Cylindre</option>
+                <option value="none">None</option>
+                <option value="sphere">Sphere</option>
+                <option value="box">Box</option>
+                <option value="cylinder">Cylinder</option>
             </select>
-            <label for="target-size">Taille (rayon)</label>
+            <label for="target-size">Size (radius)</label>
             <input type="number" id="target-size" value="3" min="0.5" step="0.5">
-            <label><input type="checkbox" id="target-show"> Afficher la cible</label>
+            <label><input type="checkbox" id="target-show"> Show target</label>
         </section>
 
         <section>
-            <h2>Évolution (algorithme génétique)</h2>
+            <h2>Evolution (genetic algorithm)</h2>
             <label for="evolve-population">Population</label>
             <input type="number" id="evolve-population" value="80" min="4">
-            <label for="evolve-generations">Générations</label>
+            <label for="evolve-generations">Generations</label>
             <input type="number" id="evolve-generations" value="120" min="1">
-            <label for="evolve-genes">Gènes par génome</label>
+            <label for="evolve-genes">Genes per genome</label>
             <input type="number" id="evolve-genes" value="24" min="1">
-            <label for="evolve-seed">Graine aléatoire</label>
+            <label for="evolve-seed">Random seed</label>
             <input type="number" id="evolve-seed" value="1234">
-            <button id="evolve-run">Lancer l'évolution</button>
-            <button id="evolve-stop" disabled>Arrêter</button>
-            <button id="use-best" disabled>Utiliser le meilleur</button>
+            <button id="evolve-run">Run evolution</button>
+            <button id="evolve-stop" disabled>Stop</button>
+            <button id="use-best" disabled>Use best</button>
             <div class="stats">
-                <span id="evolve-progress">prêt</span>
-                <span>meilleure fitness <b id="evolve-best">-</b></span>
+                <span id="evolve-progress">ready</span>
+                <span>best fitness <b id="evolve-best">-</b></span>
             </div>
             <canvas id="fitness-chart" width="260" height="70"></canvas>
         </section>
