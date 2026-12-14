@@ -44,9 +44,11 @@ authoritative in-repository copy and must be kept in sync.
    as they are created.
 5. **Fitness blocked-division penalty.** When the fitness is computed from a
    full development result, divisions cancelled by the collision rule add
-   `1.0 * blocked / (divisions + blocked)` to the score (penalizing genomes
-   whose lineages stop early and leave genes unexpressed). Both engines must
-   implement the same formula and weight.
+   `weight * blocked / (divisions + blocked)` to the score (penalizing
+   genomes whose lineages stop early and leave genes unexpressed). The
+   weight defaults to 0.8 and is configurable per engine
+   (`GaOptions.BlockedDivisionPenalty` / `GaOptions.blockedDivisionPenalty`);
+   both engines must implement the same formula and default.
 
 ## Build / test commands
 

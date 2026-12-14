@@ -63,9 +63,15 @@ public class GeneticAlgorithmTests
 
         Assert.Equal(1, development.BlockedDivisions);
         double plain = Fitness.Evaluate(development.Positions(), targetPoints);
+
         double penalized = Fitness.Evaluate(development, targetPoints);
-        Assert.True(penalized > plain,
-            $"penalized fitness {penalized} should exceed plain shape score {plain}");
+        Assert.Equal(plain + 0.4, penalized, 9);
+
+        double weighted = Fitness.Evaluate(development, targetPoints, 2.0);
+        Assert.Equal(plain + 1.0, weighted, 9);
+
+        double disabled = Fitness.Evaluate(development, targetPoints, 0.0);
+        Assert.Equal(plain, disabled, 9);
     }
 
     private static double FitnessOfRandomIndividual(ITargetShape target, GaOptions options)

@@ -46,7 +46,8 @@
             evolvePopulation: document.getElementById('evolve-population'),
             evolveGenerations: document.getElementById('evolve-generations'),
             evolveGenes: document.getElementById('evolve-genes'),
-            evolveSeed: document.getElementById('evolve-seed')
+            evolveSeed: document.getElementById('evolve-seed'),
+            evolveBlockedPenalty: document.getElementById('evolve-blocked-penalty')
         };
 
         function resizeCanvas() {
@@ -91,7 +92,11 @@
                 var development = simulation.run(genome, { maxCycles: elements.cycles.value, maxCells: 8192 });
                 elements.blockedCount.textContent = String(development.blockedDivisions);
                 elements.fitnessValue.textContent = Morpho.Fitness
-                    .evaluate(development.cells.map(function (cell) { return cell.position; }), points, development.blockedDivisions)
+                    .evaluate(
+                        development.cells.map(function (cell) { return cell.position; }),
+                        points,
+                        development.blockedDivisions,
+                        parseFloat(elements.evolveBlockedPenalty.value))
                     .toFixed(3);
             } else {
                 elements.fitnessValue.textContent = '-';
@@ -265,6 +270,10 @@
             options.generations = parseInt(elements.evolveGenerations.value, 10) || 120;
             options.genomeLength = parseInt(elements.evolveGenes.value, 10) || 24;
             options.seed = parseInt(elements.evolveSeed.value, 10) || 1234;
+            options.blockedDivisionPenalty = parseFloat(elements.evolveBlockedPenalty.value);
+            if (!isFinite(options.blockedDivisionPenalty) || options.blockedDivisionPenalty < 0) {
+                options.blockedDivisionPenalty = 0.8;
+            }
             options.maxCells = 600;
             runner = new Morpho.GaRunner(target, options);
             elements.evolveRun.disabled = true;

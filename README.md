@@ -71,10 +71,13 @@ symmetric sum of mean nearest-neighbor distances:
 `mean(cell -> target) + mean(target -> cell)`. 0 means a perfect match.
 
 Divisions cancelled by the collision rule add a penalty
-(`blocked / (divisions + blocked)`, weight 1.0): a genome whose lineages are
+(`weight * blocked / (divisions + blocked)`): a genome whose lineages are
 stopped early leaves parts of itself unexpressed, so the genetic algorithm
-pushes those genomes out of the population. The penalty only applies when the
-fitness is computed from a full development result.
+pushes those genomes out of the population. The weight defaults to 0.8 and is
+configurable through the GA options (`GaOptions.BlockedDivisionPenalty` in
+C#, the "Blocked divisions penalty" input in the viewer, `--blocked-penalty`
+on the console `evolve` command; 0 disables the penalty). The penalty only
+applies when the fitness is computed from a full development result.
 
 ## Genetic algorithm
 
