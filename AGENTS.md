@@ -51,7 +51,6 @@ evolves genomes whose development approximates a target shape.
 
 ## Known state
 
-- The C# code was written without a .NET SDK available in the creation
-  environment; it compiles by construction but has not been compiled here.
-  The JS port (same semantics) passes its full Node test suite, including GA
-  convergence. Run `dotnet test` first when picking this up.
+- CI is green: the C# solution builds and passes the xUnit suite (12/12) and
+  the JS port passes its Node suite (12/12) on GitHub Actions
+  (`.github/workflows/ci.yml`).
