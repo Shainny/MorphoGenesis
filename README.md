@@ -1,11 +1,14 @@
 # Morphogenesis
 
 A cell-division organism formation simulator, inspired by
-[LVBCell](https://github.com/Eclion/LVBCell). A cell reads the genes of a
+[LVBCell](https://github.com/Eclion/LVBCell).
+
+A cell reads the genes of a
 genome sequentially; each gene encodes the division direction (3D vector),
 the start index in the genome for the child cell, and the number of divisions
 that child may perform. Cycle after cycle, a cell cluster grows into a 3D
-structure. A genetic algorithm then searches for genomes whose development
+structure.
+A genetic algorithm then searches for genomes whose development
 approaches a target shape (sphere, box, cylinder).
 
 ## Repository layout
