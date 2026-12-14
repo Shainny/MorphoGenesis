@@ -55,7 +55,7 @@ public static class TargetShapes
         public List<Vec3> SamplePoints(int count)
         {
             var points = new List<Vec3>(count);
-            const double goldenAngle = Math.PI * (3.0 - Math.Sqrt(5.0));
+            double goldenAngle = Math.PI * (3.0 - Math.Sqrt(5.0));
             for (int i = 0; i < count; i++)
             {
                 double y = count == 1 ? 0.0 : 1.0 - (2.0 * i) / (count - 1);
@@ -140,7 +140,7 @@ public static class TargetShapes
         public List<Vec3> SamplePoints(int count)
         {
             var points = new List<Vec3>(count);
-            const double goldenAngle = Math.PI * (3.0 - Math.Sqrt(5.0));
+            double goldenAngle = Math.PI * (3.0 - Math.Sqrt(5.0));
             for (int i = 0; i < count; i++)
             {
                 double t = count == 1 ? 0.5 : (double)i / (count - 1);
