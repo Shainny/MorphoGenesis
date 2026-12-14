@@ -82,7 +82,11 @@ public class SimulationTests
     [Fact]
     public void GeneReadTrackingReportsUnexpressedGenes()
     {
-        Genome genome = ChainGenome(10);
+        var genome = new Genome { Name = "chain" };
+        for (int i = 0; i < 10; i++)
+        {
+            genome.Genes.Add(new Gene(new Vec3(1, 0, 0), i + 1, 1));
+        }
         var result = new Simulation().Run(genome, new SimulationOptions { MaxCycles = 5, MaxCells = 8192 });
 
         Assert.Equal(5, result.ExpressedGenes);
