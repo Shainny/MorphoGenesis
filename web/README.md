@@ -34,7 +34,9 @@ ES modules).
   encodes depth.
 - Evolution runs in batches of generations through `setInterval` (2
   generations per tick): the UI stays responsive and the fitness chart
-  updates live.
+  updates live. "Use best" activates as soon as the first generation is
+  evaluated and loads the current best genome into the Development view,
+  even if the evolution was stopped early.
 - The fitness displayed under "Development" is the score of the full
   development of the current genome against the selected target, including
   the penalty on collision-blocked divisions.
