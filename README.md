@@ -106,6 +106,13 @@ dotnet run --project src/Morphogenesis.Console -- evolve --target sphere --size 
 
 ### Web viewer (no build required)
 
+![The star sample growing in the web viewer](docs/star-growth.gif)
+
+*The built-in star sample growing cycle by cycle, rendered exactly like in
+the viewer: rainbow colors encode the birth cycle (red = first cells,
+violet = last ones), lightness encodes depth. Regenerate the animation with
+`node scripts/render-gif.mjs`.*
+
 Open `web/index.html` in a browser (works on Android too, directly from
 `file://`). It provides:
 
