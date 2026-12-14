@@ -84,6 +84,8 @@ public static class Program
             MaxCycles = GetInt(options, "--cycles", 48),
             MaxDivisions = GetInt(options, "--max-divisions", 6),
             BlockedDivisionPenalty = GetDouble(options, "--blocked-penalty", 0.8),
+            UnexpressedGenePenalty = GetDouble(options, "--unexpressed-penalty", 0.5),
+            RunawayGrowthPenalty = GetDouble(options, "--runaway-penalty", 1.0),
             Seed = GetInt(options, "--seed", 1234)
         };
         System.Console.WriteLine($"Evolving {gaOptions.PopulationSize} genomes of {gaOptions.GenomeLength} genes for {gaOptions.Generations} generations...");

@@ -113,6 +113,8 @@
      */
     Morpho.Fitness = {
         blockedDivisionPenalty: 0.8,
+        unexpressedGenePenalty: 0.5,
+        runawayGrowthPenalty: 1.0,
         evaluate: function (cells, targetPoints, blockedDivisions, penaltyWeight) {
             if (!cells || cells.length === 0 || !targetPoints || targetPoints.length === 0) {
                 return Infinity;
@@ -125,6 +127,38 @@
                     ? penaltyWeight
                     : Morpho.Fitness.blockedDivisionPenalty;
                 score += weight * blocked / attempts;
+            }
+            return score;
+        },
+
+        /*
+         * Full score of a development result against a target, mirroring
+         * Morphogenesis.Core.Evolution.Fitness: shape score plus the three
+         * penalties (collision-blocked divisions, unexpressed genes never
+         * read during the development, runaway growth that never stops on
+         * its own). weights = { blockedDivisionPenalty,
+         * unexpressedGenePenalty, runawayGrowthPenalty }, all optional.
+         */
+        evaluateDevelopment: function (development, genome, targetPoints, weights) {
+            weights = weights || {};
+            var cells = development.cells.map(function (cell) { return cell.position; });
+            var score = Morpho.Fitness.evaluate(cells, targetPoints, development.blockedDivisions,
+                typeof weights.blockedDivisionPenalty === 'number'
+                    ? weights.blockedDivisionPenalty
+                    : Morpho.Fitness.blockedDivisionPenalty);
+            if (score === Infinity) {
+                return score;
+            }
+            if (genome && genome.genes.length > 0) {
+                var unexpressed = genome.genes.length - (development.expressedGenes || 0);
+                score += (typeof weights.unexpressedGenePenalty === 'number'
+                    ? weights.unexpressedGenePenalty
+                    : Morpho.Fitness.unexpressedGenePenalty) * unexpressed / genome.genes.length;
+            }
+            if (!development.stoppedNaturally) {
+                score += typeof weights.runawayGrowthPenalty === 'number'
+                    ? weights.runawayGrowthPenalty
+                    : Morpho.Fitness.runawayGrowthPenalty;
             }
             return score;
         }

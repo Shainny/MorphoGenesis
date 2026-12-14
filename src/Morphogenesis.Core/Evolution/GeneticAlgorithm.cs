@@ -147,7 +147,13 @@ public sealed class GeneticAlgorithm
         foreach (Individual individual in population)
         {
             SimulationResult result = _simulation.Run(individual.Genome, options);
-            individual.Fitness = Fitness.Evaluate(result, _targetPoints, _options.BlockedDivisionPenalty);
+            individual.Fitness = Fitness.Evaluate(
+                result,
+                individual.Genome,
+                _targetPoints,
+                _options.BlockedDivisionPenalty,
+                _options.UnexpressedGenePenalty,
+                _options.RunawayGrowthPenalty);
         }
     }
 

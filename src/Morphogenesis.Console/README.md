@@ -21,10 +21,12 @@ dotnet run --project src/Morphogenesis.Console -- evolve \
   (`positions`: array of `[x, y, z]`) and prints a summary.
 - `evolve` options: `--target` (`sphere` | `box` | `cylinder`), `--size`,
   `--population`, `--generations`, `--genes`, `--max-divisions`, `--cycles`,
-  `--blocked-penalty` (weight of the collision-blocked divisions fitness
-  penalty, default 0.8, 0 disables it), `--seed`, `--out`. Writes the best
-  genome (same JSON format as the viewer) and prints the fitness curve every
-  10 generations.
+  `--blocked-penalty` (collision-blocked divisions fitness penalty weight,
+  default 0.8), `--unexpressed-penalty` (never-read genes penalty weight,
+  default 0.5), `--runaway-penalty` (flat penalty for developments that
+  never stop on their own, default 1.0; 0 disables any penalty), `--seed`,
+  `--out`. Writes the best genome (same JSON format as the viewer) and
+  prints the fitness curve every 10 generations.
 
 ## Rules to respect
 

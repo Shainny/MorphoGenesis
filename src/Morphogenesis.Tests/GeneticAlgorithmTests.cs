@@ -74,6 +74,30 @@ public class GeneticAlgorithmTests
         Assert.Equal(plain, disabled, 9);
     }
 
+    [Fact]
+    public void FitnessPenalizesUnexpressedGenesAndRunawayGrowth()
+    {
+        var looping = new Genome { Name = "loop" };
+        for (int i = 0; i < 5; i++)
+        {
+            looping.Genes.Add(new Gene(new Vec3(1, 0, 0), 0, 1));
+        }
+        SimulationResult development = new Simulation().Run(
+            looping,
+            new SimulationOptions { MaxCycles = 6, MaxCells = 8192 });
+        var targetPoints = TargetShapes.Sphere(2.0).SamplePoints(20);
+
+        Assert.Equal(1, development.ExpressedGenes);
+        Assert.False(development.StoppedNaturally);
+        double shapeOnly = Fitness.Evaluate(development.Positions(), targetPoints);
+
+        double full = Fitness.Evaluate(development, looping, targetPoints);
+        Assert.Equal(shapeOnly + 0.5 * 4.0 / 5.0 + 1.0, full, 9);
+
+        double withoutRunaway = Fitness.Evaluate(development, looping, targetPoints, 0.8, 0.5, 0.0);
+        Assert.Equal(shapeOnly + 0.5 * 4.0 / 5.0, withoutRunaway, 9);
+    }
+
     private static double FitnessOfRandomIndividual(ITargetShape target, GaOptions options)
     {
         GaResult randomResult = new GeneticAlgorithm(target, options).Evolve(progress: (_, _) => true);

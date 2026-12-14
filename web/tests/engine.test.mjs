@@ -56,6 +56,45 @@ test('exhausted cells stop dividing', () => {
     const genome = new Morpho.Genome('stop', 1, [new Morpho.Gene(Vec3.create(1, 0, 0), 0, 0)]);
     const result = new Morpho.Simulation().run(genome, { maxCycles: 10, maxCells: 8192 });
     assert(result.cells.length === 2, `expected 2 cells, got ${result.cells.length}`);
+    assert(result.stoppedNaturally === true, 'development should stop naturally');
+});
+
+test('gene reading is tracked and runaway development is reported', () => {
+    const looping = new Morpho.Genome('loop', 1, [new Morpho.Gene(Vec3.create(1, 0, 0), 0, 1)]);
+    const result = new Morpho.Simulation().run(looping, { maxCycles: 12, maxCells: 8192 });
+    assert(result.stoppedNaturally === false, 'endless development should not stop naturally');
+    assert(result.hitCellLimit === false, 'cell limit should not be hit');
+    assert(result.cyclesRun === 12, `expected 12 cycles, got ${result.cyclesRun}`);
+    assert(result.expressedGenes === 1, `expected 1 expressed gene, got ${result.expressedGenes}`);
+
+    const chain = new Morpho.Genome('chain', 1, [
+        new Morpho.Gene(Vec3.create(1, 0, 0), 1, 1),
+        new Morpho.Gene(Vec3.create(1, 0, 0), 2, 1),
+        new Morpho.Gene(Vec3.create(1, 0, 0), 2, 0)
+    ]);
+    const chainResult = new Morpho.Simulation().run(chain, { maxCycles: 5, maxCells: 8192 });
+    assert(chainResult.expressedGenes === 3, `expected 3 expressed genes, got ${chainResult.expressedGenes}`);
+    assert(chainResult.stoppedNaturally === true, 'chain should stop naturally');
+});
+
+test('fitness penalizes unexpressed genes and runaway growth', () => {
+    const looping = new Morpho.Genome('loop', 1, [
+        new Morpho.Gene(Vec3.create(1, 0, 0), 0, 1),
+        new Morpho.Gene(Vec3.create(1, 0, 0), 0, 1),
+        new Morpho.Gene(Vec3.create(1, 0, 0), 0, 1),
+        new Morpho.Gene(Vec3.create(1, 0, 0), 0, 1),
+        new Morpho.Gene(Vec3.create(1, 0, 0), 0, 1)
+    ]);
+    const development = new Morpho.Simulation().run(looping, { maxCycles: 6, maxCells: 8192 });
+    const points = Morpho.TargetShapes.sphere(2).samplePoints(20);
+    const positions = development.cells.map(function (cell) { return cell.position; });
+    const shapeOnly = Morpho.Fitness.evaluate(positions, points);
+
+    const full = Morpho.Fitness.evaluateDevelopment(development, looping, points);
+    close(full, shapeOnly + 0.5 * 4 / 5 + 1.0, 1e-9);
+
+    const withoutRunaway = Morpho.Fitness.evaluateDevelopment(development, looping, points, { runawayGrowthPenalty: 0.0 });
+    close(withoutRunaway, shapeOnly + 0.5 * 4 / 5, 1e-9);
 });
 
 test('simulation is deterministic', () => {

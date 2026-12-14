@@ -40,6 +40,18 @@ public sealed class GaOptions
     /// </summary>
     public double BlockedDivisionPenalty { get; set; } = 0.8;
 
+    /// <summary>
+    /// Weight of the unexpressed genes penalty (fraction of genes never read
+    /// during the development). 0 disables the penalty.
+    /// </summary>
+    public double UnexpressedGenePenalty { get; set; } = 0.5;
+
+    /// <summary>
+    /// Flat penalty applied to genomes whose development never stops on its
+    /// own (it runs until MaxCycles or the cell limit). 0 disables it.
+    /// </summary>
+    public double RunawayGrowthPenalty { get; set; } = 1.0;
+
     public int Seed { get; set; } = 1234;
 }
 

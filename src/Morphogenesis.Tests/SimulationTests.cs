@@ -26,6 +26,7 @@ public class SimulationTests
         var result = new Simulation().Run(genome, SimulationOptions.Default);
         Assert.Equal(2, result.Cells.Count);
         Assert.Equal(1, result.Cells[1].BirthCycle);
+        Assert.True(result.StoppedNaturally);
     }
 
     [Fact]
@@ -76,6 +77,31 @@ public class SimulationTests
         genome.Genes.Add(new Gene(new Vec3(0, 0, 0), 0, 1));
         var result = new Simulation().Run(genome, SimulationOptions.Default);
         Assert.Equal(1, result.Cells[1].Position.X);
+    }
+
+    [Fact]
+    public void GeneReadTrackingReportsUnexpressedGenes()
+    {
+        Genome genome = ChainGenome(10);
+        var result = new Simulation().Run(genome, new SimulationOptions { MaxCycles = 5, MaxCells = 8192 });
+
+        Assert.Equal(5, result.ExpressedGenes);
+        for (int i = 0; i < result.ReadGenes.Length; i++)
+        {
+            Assert.Equal(i < 5, result.ReadGenes[i]);
+        }
+    }
+
+    [Fact]
+    public void RunawayDevelopmentIsReported()
+    {
+        var looping = new Genome { Name = "loop" };
+        looping.Genes.Add(new Gene(new Vec3(1, 0, 0), 0, 1));
+        var result = new Simulation().Run(looping, new SimulationOptions { MaxCycles = 12, MaxCells = 8192 });
+
+        Assert.False(result.StoppedNaturally);
+        Assert.False(result.HitCellLimit);
+        Assert.Equal(12, result.CyclesRun);
     }
 
     [Fact]
