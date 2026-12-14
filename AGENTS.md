@@ -14,6 +14,7 @@ evolves genomes whose development approximates a target shape.
 | `src/Morphogenesis.Tests` | xUnit suite for the C# engine | same pattern |
 | `web/` | Zero-build browser viewer + faithful JS port of the engine | `web/README.md`, `web/AGENTS.md` |
 | `scripts/evolve-samples.mjs` | Regenerates `web/genomes/*.json` example genomes | - |
+| `scripts/render-gif.mjs` | Renders `docs/star-growth.gif` (viewer-style growth animation embedded in the README) | - |
 
 ## Project rules (binding for every agent, human or AI)
 
