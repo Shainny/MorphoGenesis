@@ -1,5 +1,6 @@
 using Morphogenesis.Core.Evolution;
 using Morphogenesis.Core.Genetics;
+using Morphogenesis.Core.Geometry;
 using Morphogenesis.Core.Simulations;
 using Xunit;
 
