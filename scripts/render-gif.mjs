@@ -8,10 +8,11 @@
  * The GIF89a encoding (palette quantization + LZW) is implemented here too,
  * with a built-in LZW round-trip self-check.
  *
- * Output: docs/star-growth.gif (embedded in the root README).
+ * Output: docs/star-growth.gif (embedded in the root README). The animated
+ * sample is samples/star.json.
  */
 import { createRequire } from 'module';
-import { writeFileSync } from 'fs';
+import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
@@ -20,7 +21,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 require(join(root, 'web/js/morpho.js'));
 require(join(root, 'web/js/genome.js'));
 require(join(root, 'web/js/simulation.js'));
-require(join(root, 'web/js/samples.js'));
 
 const Morpho = globalThis.Morpho;
 
@@ -418,7 +418,8 @@ function assembleGif(frames, palette) {
 function main() {
     lzwSelfTest();
 
-    const genome = Morpho.Genome.fromJson(Morpho.Samples.star.genome);
+    const genome = Morpho.Genome.fromJson(
+        JSON.parse(readFileSync(join(root, 'samples/star.json'), 'utf8')));
     const snapshots = collectSnapshots(genome);
     console.log(`star sample: ${snapshots.length} growth cycles, ${snapshots[snapshots.length - 1].cells.length} cells`);
 

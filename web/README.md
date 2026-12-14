@@ -15,9 +15,9 @@ ES modules).
 | `js/fitness.js` | Target shapes (sphere/box/cylinder) + symmetric fitness with a configurable collision-blocked divisions penalty (default 0.8) |
 | `js/ga.js` | Genetic algorithm with one-generation steps (`GaRunner`) to animate without blocking the UI |
 | `js/viewer3d.js` | Orthographic 3D rendering on a 2D canvas (orbit, pinch zoom, depth sorting) |
-| `js/samples.js` | Built-in example genomes |
+| `js/samples.js` | Generated embedded fallback of the sample genomes (for `file://`) |
 | `js/app.js` | UI wiring (play/step, target, GA, import/export) |
-| `genomes/*.json` | Ready-to-import evolved genomes |
+| `../samples/*.json` | Example genomes, one human-readable file per genome (single source of truth) |
 | `tests/engine.test.mjs` | Node tests for the engine: `node web/tests/engine.test.mjs` |
 
 ## How it works
@@ -25,6 +25,10 @@ ES modules).
 - Divisions follow the collision rule: a division into an occupied position
   is cancelled and the dividing cell stops dividing for good (cells are
   processed in creation order; children become obstacles immediately).
+- Sample genomes are fetched live from `../samples/` (one JSON file per
+  genome, listed in `samples/manifest.json`). When the page is opened from
+  `file://` - where `fetch()` is unavailable in most browsers - the
+  generated embedded fallback `js/samples.js` is used instead.
 - Cells are drawn as depth-sorted discs; hue encodes the birth cycle as a
   rainbow gradient (red = first cells, violet = last cells), lightness
   encodes depth.

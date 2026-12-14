@@ -176,16 +176,64 @@
             updateGenomeInfo();
         }
 
-        Object.keys(Morpho.Samples).forEach(function (key) {
-            var option = document.createElement('option');
-            option.value = key;
-            option.textContent = Morpho.Samples[key].label;
-            elements.sampleSelect.appendChild(option);
-        });
-        var customOption = document.createElement('option');
-        customOption.value = 'custom';
-        customOption.textContent = 'Custom';
-        elements.sampleSelect.appendChild(customOption);
+        /*
+         * Sample genomes live in ../samples/ (one JSON file per genome,
+         * listed in samples/manifest.json). They are fetched live when the
+         * viewer is served over HTTP; web/js/samples.js is a generated
+         * embedded fallback used when fetch() is unavailable (file://).
+         */
+        function fetchSamples() {
+            return fetch('../samples/manifest.json')
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('manifest HTTP ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(function (manifest) {
+                    return Promise.all(manifest.samples.map(function (entry) {
+                        return fetch('../samples/' + entry.file)
+                            .then(function (response) {
+                                if (!response.ok) {
+                                    throw new Error(entry.file + ' HTTP ' + response.status);
+                                }
+                                return response.json();
+                            })
+                            .then(function (genomeObject) {
+                                return { name: entry.name, label: entry.label, genome: genomeObject };
+                            });
+                    }));
+                })
+                .then(function (entries) {
+                    Morpho.Samples = {};
+                    entries.forEach(function (entry) {
+                        Morpho.Samples[entry.name] = { label: entry.label, genome: entry.genome };
+                    });
+                });
+        }
+
+        function populateSampleSelect() {
+            while (elements.sampleSelect.firstChild) {
+                elements.sampleSelect.removeChild(elements.sampleSelect.firstChild);
+            }
+            Object.keys(Morpho.Samples).forEach(function (key) {
+                var option = document.createElement('option');
+                option.value = key;
+                option.textContent = Morpho.Samples[key].label;
+                elements.sampleSelect.appendChild(option);
+            });
+            var customOption = document.createElement('option');
+            customOption.value = 'custom';
+            customOption.textContent = 'Custom';
+            elements.sampleSelect.appendChild(customOption);
+            elements.sampleSelect.value = 'star';
+        }
+
+        fetchSamples()
+            .catch(function () {
+                /* keep the embedded fallback shipped in web/js/samples.js */
+            })
+            .then(populateSampleSelect);
 
         elements.sampleSelect.addEventListener('change', function () {
             var sample = Morpho.Samples[elements.sampleSelect.value];
