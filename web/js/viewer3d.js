@@ -144,9 +144,9 @@
         for (i = 0; i < drawables.length; i++) {
             var drawable = drawables[i];
             var depthShade = 0.6 + 0.4 * clamp((drawable.depth / (radius + 1) + 1) / 2, 0, 1);
-            var hue = 205 - drawable.birthRatio * 130;
+            var hue = drawable.birthRatio * 300;
             var light = 30 + depthShade * 35;
-            ctx.fillStyle = 'hsl(' + hue.toFixed(0) + ', 70%, ' + light.toFixed(0) + '%)';
+            ctx.fillStyle = 'hsl(' + hue.toFixed(0) + ', 75%, ' + light.toFixed(0) + '%)';
             ctx.beginPath();
             ctx.arc(drawable.x, drawable.y, screenRadius, 0, Math.PI * 2);
             ctx.fill();
