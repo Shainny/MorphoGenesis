@@ -1,0 +1,158 @@
+/*
+ * Engine tests for the JS port, runnable with plain Node:
+ *   node web/tests/engine.test.mjs
+ * They mirror the xUnit suite of Morphogenesis.Tests (C#).
+ */
+import { createRequire } from 'module';
+
+const require = createRequire(import.meta.url);
+require('../js/morpho.js');
+require('../js/genome.js');
+require('../js/simulation.js');
+require('../js/fitness.js');
+require('../js/ga.js');
+
+const Morpho = globalThis.Morpho;
+const Vec3 = Morpho.Vec3;
+
+let failures = 0;
+
+function test(name, fn) {
+    try {
+        fn();
+        console.log('PASS ' + name);
+    } catch (error) {
+        failures += 1;
+        console.error('FAIL ' + name + ' -> ' + error.message);
+    }
+}
+
+function assert(condition, message) {
+    if (!condition) {
+        throw new Error(message || 'assertion failed');
+    }
+}
+
+function close(a, b, epsilon = 1e-9) {
+    assert(Math.abs(a - b) < epsilon, `expected ${a} ~= ${b}`);
+}
+
+function chainGenome(length) {
+    const genes = [];
+    for (let i = 0; i < length; i++) {
+        genes.push(new Morpho.Gene(Vec3.create(1, 0, 0), 0, 1));
+    }
+    return new Morpho.Genome('chain', 1, genes);
+}
+
+test('chain genome grows one cell per cycle', () => {
+    const result = new Morpho.Simulation().run(chainGenome(10), { maxCycles: 5, maxCells: 8192 });
+    assert(result.cells.length === 6, `expected 6 cells, got ${result.cells.length}`);
+    close(result.cells[5].position.x, 5);
+    close(result.cells[5].position.y, 0);
+});
+
+test('exhausted cells stop dividing', () => {
+    const genome = new Morpho.Genome('stop', 1, [new Morpho.Gene(Vec3.create(1, 0, 0), 0, 0)]);
+    const result = new Morpho.Simulation().run(genome, { maxCycles: 10, maxCells: 8192 });
+    assert(result.cells.length === 2, `expected 2 cells, got ${result.cells.length}`);
+});
+
+test('simulation is deterministic', () => {
+    const genome = chainGenome(8);
+    genome.genes[2].divisions = 2;
+    const first = new Morpho.Simulation().run(genome, { maxCycles: 12, maxCells: 8192 });
+    const second = new Morpho.Simulation().run(genome, { maxCycles: 12, maxCells: 8192 });
+    assert(first.cells.length === second.cells.length, 'cell counts differ');
+    for (let i = 0; i < first.cells.length; i++) {
+        assert(Vec3.distance(first.cells[i].position, second.cells[i].position) < 1e-12, 'positions differ');
+    }
+});
+
+test('cell limit is enforced', () => {
+    const genome = new Morpho.Genome('blob', 1, [
+        new Morpho.Gene(Vec3.create(1, 0, 0), 0, 2),
+        new Morpho.Gene(Vec3.create(0, 1, 0), 0, 2)
+    ]);
+    const result = new Morpho.Simulation().run(genome, { maxCycles: 20, maxCells: 5 });
+    assert(result.cells.length <= 5, `cell limit exceeded: ${result.cells.length}`);
+    assert(result.hitCellLimit === true, 'hitCellLimit should be true');
+});
+
+test('genome JSON round trip preserves genes', () => {
+    const genome = new Morpho.Genome('test', 0.5, [
+        new Morpho.Gene(Vec3.create(1, 0, 0), 3, 2),
+        new Morpho.Gene(Vec3.create(0, 1, 0), 0, 1)
+    ]);
+    const loaded = Morpho.Genome.fromJson(Morpho.Genome.toJson(genome));
+    assert(loaded.name === 'test', 'name changed');
+    close(loaded.cellSpacing, 0.5);
+    assert(loaded.genes.length === 2, 'gene count changed');
+    assert(loaded.genes[0].startIndex === 3, 'startIndex changed');
+    assert(loaded.genes[0].divisions === 2, 'divisions changed');
+    close(loaded.genes[1].direction.y, 1);
+});
+
+test('terse array gene format is accepted', () => {
+    const genome = Morpho.Genome.fromJson({
+        name: 'terse',
+        genes: [[1, 0, 0, 0, 1], { direction: [0, 1, 0], startIndex: 1, divisions: 3 }]
+    });
+    assert(genome.genes.length === 2, 'gene count mismatch');
+    assert(genome.genes[0].divisions === 1, 'terse divisions should default to 1');
+    assert(genome.genes[1].divisions === 3, 'object divisions mismatch');
+});
+
+test('invalid genomes are rejected', () => {
+    let rejected = false;
+    try {
+        Morpho.Genome.fromJson({ name: 'empty', genes: [] });
+    } catch (error) {
+        rejected = true;
+    }
+    assert(rejected, 'empty genome should be rejected');
+});
+
+test('sphere target points lie on the sphere', () => {
+    const points = Morpho.TargetShapes.sphere(3).samplePoints(50);
+    for (const point of points) {
+        close(Vec3.length(point), 3, 1e-9);
+    }
+});
+
+test('fitness is zero for identical clouds', () => {
+    const points = Morpho.TargetShapes.sphere(2).samplePoints(20);
+    close(Morpho.Fitness.evaluate(points, points), 0, 1e-12);
+});
+
+test('genetic algorithm improves fitness on a sphere target', () => {
+    const options = {
+        genomeLength: 12,
+        populationSize: 30,
+        generations: 40,
+        maxCycles: 24,
+        maxCells: 300,
+        maxDivisions: 4,
+        targetPoints: 60,
+        seed: 7
+    };
+    const runner = Morpho.evolve(Morpho.TargetShapes.sphere(3), options);
+    const first = runner.history[0];
+    const last = runner.history[runner.history.length - 1];
+    console.log(`     GA fitness: first=${first.toFixed(4)} last=${last.toFixed(4)}`);
+    assert(last < first, `GA did not improve: ${first} -> ${last}`);
+    assert(runner.best().genome.genes.length === options.genomeLength, 'genome length mismatch');
+});
+
+test('same seed gives same evolution', () => {
+    const options = {
+        genomeLength: 8, populationSize: 12, generations: 10,
+        maxCycles: 16, maxCells: 200, targetPoints: 40, seed: 99
+    };
+    const first = Morpho.evolve(Morpho.TargetShapes.sphere(2), options);
+    const second = Morpho.evolve(Morpho.TargetShapes.sphere(2), options);
+    close(first.best().fitness, second.best().fitness, 1e-9);
+});
+
+console.log(failures === 0 ? '\nAll tests passed.' : `\n${failures} test(s) failed.`);
+process.exit(failures === 0 ? 0 : 1);

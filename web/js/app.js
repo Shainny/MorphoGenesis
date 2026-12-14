@@ -1,0 +1,299 @@
+/*
+ * UI wiring for the web viewer: genome import/export, animated simulation,
+ * target overlay and in-browser evolution.
+ */
+(function (root) {
+    'use strict';
+
+    var Morpho = root.Morpho = root.Morpho || {};
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var simulation = new Morpho.Simulation();
+        var genome = Morpho.Genome.fromJson(Morpho.Samples.star.genome);
+        var simState = Morpho.Simulation.initialState();
+        var targetPoints = null;
+        var playing = false;
+        var playTimer = null;
+        var evolveTimer = null;
+        var runner = null;
+
+        var canvas = document.getElementById('viewport');
+        var viewer = new Morpho.Viewer3D(canvas);
+        var chart = document.getElementById('fitness-chart');
+
+        var elements = {
+            sampleSelect: document.getElementById('sample-select'),
+            loadFile: document.getElementById('load-file'),
+            saveGenome: document.getElementById('save-genome'),
+            genomeInfo: document.getElementById('genome-info'),
+            play: document.getElementById('play-btn'),
+            step: document.getElementById('step-btn'),
+            reset: document.getElementById('reset-btn'),
+            cycles: document.getElementById('cycles-slider'),
+            cyclesValue: document.getElementById('cycles-value'),
+            cellsCount: document.getElementById('cells-count'),
+            cycleCount: document.getElementById('cycle-count'),
+            fitnessValue: document.getElementById('fitness-value'),
+            targetShape: document.getElementById('target-shape'),
+            targetSize: document.getElementById('target-size'),
+            targetShow: document.getElementById('target-show'),
+            evolveRun: document.getElementById('evolve-run'),
+            evolveStop: document.getElementById('evolve-stop'),
+            useBest: document.getElementById('use-best'),
+            evolveProgress: document.getElementById('evolve-progress'),
+            evolveBest: document.getElementById('evolve-best'),
+            evolvePopulation: document.getElementById('evolve-population'),
+            evolveGenerations: document.getElementById('evolve-generations'),
+            evolveGenes: document.getElementById('evolve-genes'),
+            evolveSeed: document.getElementById('evolve-seed')
+        };
+
+        function resizeCanvas() {
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function currentTarget() {
+            var shape = elements.targetShape.value;
+            var size = parseFloat(elements.targetSize.value);
+            if (!elements.targetShow.checked || shape === 'none' || !isFinite(size) || size <= 0) {
+                return null;
+            }
+            if (shape === 'sphere') {
+                return Morpho.TargetShapes.sphere(size);
+            }
+            if (shape === 'box') {
+                return Morpho.TargetShapes.box(size);
+            }
+            return Morpho.TargetShapes.cylinder(size, size);
+        }
+
+        function currentTargetPoints() {
+            var target = currentTarget();
+            return target ? target.samplePoints(350) : null;
+        }
+
+        function maxCycles() {
+            return parseInt(elements.cycles.value, 10);
+        }
+
+        function render() {
+            viewer.render(simState.cells, targetPoints, genome.cellSpacing * 0.45);
+            elements.cellsCount.textContent = String(simState.cells.length);
+            elements.cycleCount.textContent = String(simState.cycle);
+            var target = currentTarget();
+            if (target && simState.cells.length > 1) {
+                var points = target.samplePoints(150);
+                var development = simulation.run(genome, { maxCycles: elements.cycles.value, maxCells: 8192 });
+                elements.fitnessValue.textContent = Morpho.Fitness
+                    .evaluate(development.cells.map(function (cell) { return cell.position; }), points)
+                    .toFixed(3);
+            } else {
+                elements.fitnessValue.textContent = '-';
+            }
+        }
+
+        function updateGenomeInfo() {
+            elements.genomeInfo.textContent = genome.name + ' - ' + genome.genes.length + ' gènes';
+            if (elements.sampleSelect.value !== 'file') {
+                var sampleKeys = Object.keys(Morpho.Samples);
+                for (var i = 0; i < sampleKeys.length; i++) {
+                    if (Morpho.Samples[sampleKeys[i]].genome.name === genome.name) {
+                        elements.sampleSelect.value = sampleKeys[i];
+                        return;
+                    }
+                }
+                elements.sampleSelect.value = 'custom';
+            }
+        }
+
+        function resetSimulation() {
+            stopPlaying();
+            simState = Morpho.Simulation.initialState();
+            targetPoints = currentTargetPoints();
+            render();
+        }
+
+        function stopPlaying() {
+            playing = false;
+            if (playTimer !== null) {
+                clearInterval(playTimer);
+                playTimer = null;
+            }
+            elements.play.textContent = 'Lecture';
+        }
+
+        function tick() {
+            var grew = simulation.step(genome, simState, 8192);
+            if (!grew || simState.cycle >= maxCycles()) {
+                stopPlaying();
+            }
+            render();
+        }
+
+        elements.play.addEventListener('click', function () {
+            if (playing) {
+                stopPlaying();
+                return;
+            }
+            playing = true;
+            elements.play.textContent = 'Pause';
+            playTimer = setInterval(tick, 40);
+        });
+        elements.step.addEventListener('click', function () {
+            stopPlaying();
+            tick();
+        });
+        elements.reset.addEventListener('click', resetSimulation);
+        elements.cycles.addEventListener('input', function () {
+            elements.cyclesValue.textContent = elements.cycles.value;
+            if (!playing) {
+                render();
+            }
+        });
+        viewer.onUserMove = function () {
+            render();
+        };
+
+        elements.targetShape.addEventListener('change', resetSimulation);
+        elements.targetSize.addEventListener('input', resetSimulation);
+        elements.targetShow.addEventListener('change', resetSimulation);
+
+        function loadGenomeObject(object) {
+            genome = Morpho.Genome.fromJson(object);
+            elements.sampleSelect.value = 'custom';
+            resetSimulation();
+            updateGenomeInfo();
+        }
+
+        Object.keys(Morpho.Samples).forEach(function (key) {
+            var option = document.createElement('option');
+            option.value = key;
+            option.textContent = Morpho.Samples[key].label;
+            elements.sampleSelect.appendChild(option);
+        });
+        var customOption = document.createElement('option');
+        customOption.value = 'custom';
+        customOption.textContent = 'Personnalisé';
+        elements.sampleSelect.appendChild(customOption);
+
+        elements.sampleSelect.addEventListener('change', function () {
+            var sample = Morpho.Samples[elements.sampleSelect.value];
+            if (sample) {
+                loadGenomeObject(sample.genome);
+            }
+        });
+
+        elements.loadFile.addEventListener('change', function () {
+            var file = elements.loadFile.files[0];
+            if (!file) {
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function () {
+                try {
+                    loadGenomeObject(JSON.parse(reader.result));
+                } catch (error) {
+                    alert('Génome invalide : ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        elements.saveGenome.addEventListener('click', function () {
+            var blob = new Blob([Morpho.Genome.toJson(genome)], { type: 'application/json' });
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = genome.name + '.json';
+            link.click();
+            URL.revokeObjectURL(link.href);
+        });
+
+        function drawChart() {
+            if (!runner || runner.history.length < 2) {
+                return;
+            }
+            var ctx = chart.getContext('2d');
+            ctx.fillStyle = '#161a22';
+            ctx.fillRect(0, 0, chart.width, chart.height);
+            var history = runner.history;
+            var min = Math.min.apply(null, history);
+            var max = Math.max.apply(null, history);
+            var span = Math.max(max - min, 1e-9);
+            ctx.strokeStyle = '#4fc3f7';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            for (var i = 0; i < history.length; i++) {
+                var x = (i / (history.length - 1)) * (chart.width - 8) + 4;
+                var y = chart.height - 6 - ((history[i] - min) / span) * (chart.height - 12);
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            ctx.stroke();
+            ctx.fillStyle = '#8a93a6';
+            ctx.font = '10px sans-serif';
+            ctx.fillText('fitness ' + min.toFixed(3), 6, 12);
+        }
+
+        function stopEvolution() {
+            if (evolveTimer !== null) {
+                clearInterval(evolveTimer);
+                evolveTimer = null;
+            }
+            elements.evolveRun.disabled = false;
+            elements.evolveStop.disabled = true;
+        }
+
+        elements.evolveRun.addEventListener('click', function () {
+            var target = currentTarget();
+            if (!target) {
+                alert('Choisissez d\'abord une forme cible (case "Afficher la cible" cochée).');
+                return;
+            }
+            stopEvolution();
+            stopPlaying();
+            var options = Morpho.GaOptions();
+            options.populationSize = parseInt(elements.evolvePopulation.value, 10) || 80;
+            options.generations = parseInt(elements.evolveGenerations.value, 10) || 120;
+            options.genomeLength = parseInt(elements.evolveGenes.value, 10) || 24;
+            options.seed = parseInt(elements.evolveSeed.value, 10) || 1234;
+            options.maxCells = 600;
+            runner = new Morpho.GaRunner(target, options);
+            elements.evolveRun.disabled = true;
+            elements.evolveStop.disabled = false;
+            evolveTimer = setInterval(function () {
+                for (var i = 0; i < 2 && !runner.done(); i++) {
+                    runner.step();
+                }
+                elements.evolveProgress.textContent =
+                    'génération ' + runner.generation() + ' / ' + runner.totalGenerations();
+                elements.evolveBest.textContent = runner.best().fitness.toFixed(4);
+                drawChart();
+                if (runner.done()) {
+                    stopEvolution();
+                }
+            }, 30);
+        });
+
+        elements.evolveStop.addEventListener('click', stopEvolution);
+
+        elements.useBest.addEventListener('click', function () {
+            if (!runner) {
+                return;
+            }
+            loadGenomeObject(JSON.parse(Morpho.Genome.toJson(runner.best().genome)));
+        });
+
+        updateGenomeInfo();
+        render();
+        (function frame() {
+            viewer.render(simState.cells, targetPoints, genome.cellSpacing * 0.45);
+            requestAnimationFrame(frame);
+        })();
+    });
+})(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,0 +1,43 @@
+# Morphogenesis.Core
+
+C# engine of the morphogenesis simulator (class library targeting .NET 8, no
+external dependencies).
+
+## Where to find things
+
+- `Geometry/Vec3.cs` - immutable 3D vector (add, scale, distance, normalize).
+- `Genome/Gene.cs` - one gene: `Direction`, `StartIndex`, `Divisions`.
+- `Genome/Genome.cs` - ordered gene list, wrapping program counters,
+  `Validate()`, `Clone()`.
+- `Genome/GenomeJson.cs` - human readable JSON import/export
+  (`Serialize`, `Deserialize`, `LoadFile`, `SaveFile`), tolerant reader
+  (array form `[x,y,z,startIndex,divisions]` accepted).
+- `Simulation/Cell.cs` - position, program counter, energy (remaining
+  divisions), birth cycle, parent index.
+- `Simulation/Simulation.cs` - the deterministic development engine
+  (`Run(genome, options)`).
+- `Simulation/SimulationOptions.cs` - `MaxCycles`, `MaxCells` safety bounds.
+- `Evolution/TargetShapes.cs` - deterministic point-cloud samplers
+  (sphere / box / cylinder) behind `ITargetShape`.
+- `Evolution/Fitness.cs` - symmetric mean nearest-neighbor score (0 = perfect).
+- `Evolution/GaOptions.cs`, `Evolution/GeneticAlgorithm.cs` - the genetic
+  algorithm (elitism, tournament, one-point crossover, per-gene mutation) and
+  `Evolve(progress)` with early-stop callback.
+
+## Rules to respect
+
+- Keep the simulation deterministic: no wall-clock time, no unseeded RNG
+  inside `Simulation`.
+- Any change to the division semantics or to the JSON schema MUST be applied
+  to both engines: this C# module and the JS port in `web/js/`
+  (`simulation.js`, `genome.js`). The web viewer is a faithful port; a drift
+  between engines breaks genome exchange.
+- Keep the JSON format `morphogenesis.genome` version 1 backward compatible;
+  bump the version and document it if a breaking change is unavoidable.
+- Validate genomes on import; never trust input (`InvalidGenomeException`).
+
+## See also
+
+- Root `README.md` for the exact cycle rules and JSON schema.
+- `src/Morphogenesis.Tests` for executable specifications.
+- `AGENTS.md` at the repository root.
