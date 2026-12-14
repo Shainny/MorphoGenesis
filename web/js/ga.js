@@ -23,6 +23,7 @@
             eliteCount: 4,
             tournamentSize: 3,
             targetPoints: 100,
+            blockedDivisionPenalty: 0.8,
             seed: 1234
         };
     };
@@ -97,7 +98,8 @@
                 population[j].fitness = Morpho.Fitness.evaluate(
                     development.cells.map(function (cell) { return cell.position; }),
                     targetPoints,
-                    development.blockedDivisions);
+                    development.blockedDivisions,
+                    options.blockedDivisionPenalty);
             }
             population.sort(function (a, b) { return a.fitness - b.fitness; });
         }

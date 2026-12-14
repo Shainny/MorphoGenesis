@@ -106,12 +106,14 @@
      * When the number of collision-blocked divisions of the development is
      * given, it adds a penalty so genomes whose lineages stop early (leaving
      * parts of the genome unexpressed) are pushed out of the population:
-     *   score += 1.0 * blocked / (divisions + blocked)
+     *   score += penaltyWeight * blocked / (divisions + blocked)
      * where divisions = cells.length - 1 (each division creates one cell).
+     * The weight defaults to blockedDivisionPenalty (0.8) and can be
+     * overridden per call or through GaOptions.blockedDivisionPenalty.
      */
     Morpho.Fitness = {
-        blockedDivisionPenalty: 1.0,
-        evaluate: function (cells, targetPoints, blockedDivisions) {
+        blockedDivisionPenalty: 0.8,
+        evaluate: function (cells, targetPoints, blockedDivisions, penaltyWeight) {
             if (!cells || cells.length === 0 || !targetPoints || targetPoints.length === 0) {
                 return Infinity;
             }
@@ -119,7 +121,10 @@
             var blocked = blockedDivisions || 0;
             var attempts = cells.length - 1 + blocked;
             if (attempts > 0) {
-                score += Morpho.Fitness.blockedDivisionPenalty * blocked / attempts;
+                var weight = typeof penaltyWeight === 'number' && isFinite(penaltyWeight)
+                    ? penaltyWeight
+                    : Morpho.Fitness.blockedDivisionPenalty;
+                score += weight * blocked / attempts;
             }
             return score;
         }

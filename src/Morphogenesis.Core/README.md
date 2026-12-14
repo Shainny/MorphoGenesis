@@ -26,7 +26,8 @@ external dependencies).
   (sphere / box / cylinder) behind `ITargetShape`.
 - `Evolution/Fitness.cs` - symmetric mean nearest-neighbor score (0 = perfect),
   plus a penalty on collision-blocked divisions when scoring a full
-  development (`SimulationResult`).
+  development (`SimulationResult`); the penalty weight is configurable
+  (default 0.8, see `GaOptions.BlockedDivisionPenalty`).
 - `Evolution/GaOptions.cs`, `Evolution/GeneticAlgorithm.cs` - the genetic
   algorithm (elitism, tournament, one-point crossover, per-gene mutation) and
   `Evolve(progress)` with early-stop callback.

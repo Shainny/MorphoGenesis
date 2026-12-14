@@ -164,9 +164,18 @@ test('fitness penalizes collision-blocked divisions', () => {
     const points = Morpho.TargetShapes.sphere(2).samplePoints(20);
     const positions = development.cells.map(function (cell) { return cell.position; });
     const plain = Morpho.Fitness.evaluate(positions, points);
-    const penalized = Morpho.Fitness.evaluate(positions, points, development.blockedDivisions);
     assert(development.blockedDivisions === 1, 'expected 1 blocked division');
-    assert(penalized > plain, `penalized fitness ${penalized} should exceed plain shape score ${plain}`);
+
+    const penalized = Morpho.Fitness.evaluate(positions, points, development.blockedDivisions);
+    close(penalized, plain + 0.4, 1e-9);
+
+    close(
+        Morpho.Fitness.evaluate(positions, points, development.blockedDivisions, 2.0),
+        plain + 1.0, 1e-9);
+
+    close(
+        Morpho.Fitness.evaluate(positions, points, development.blockedDivisions, 0.0),
+        plain, 1e-9);
 });
 
 test('genetic algorithm improves fitness on a sphere target', () => {

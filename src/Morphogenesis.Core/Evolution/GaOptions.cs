@@ -34,6 +34,12 @@ public sealed class GaOptions
 
     public int TargetPoints { get; set; } = 120;
 
+    /// <summary>
+    /// Weight of the collision-blocked divisions penalty in the fitness
+    /// score. 0 disables the penalty.
+    /// </summary>
+    public double BlockedDivisionPenalty { get; set; } = 0.8;
+
     public int Seed { get; set; } = 1234;
 }
 

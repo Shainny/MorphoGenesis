@@ -12,11 +12,13 @@ namespace Morphogenesis.Core.Evolution;
 /// When a full development is provided, divisions cancelled by the collision
 /// rule add a penalty: genomes whose lineages are stopped early leave parts
 /// of the genome unexpressed, so they are pushed out of the population.
-///   score += BlockedDivisionPenalty * blocked / (divisions + blocked)
+///   score += penalty weight * blocked / (divisions + blocked)
+/// The weight defaults to BlockedDivisionPenalty and can be overridden per
+/// call or through GaOptions.BlockedDivisionPenalty for the GA.
 /// </summary>
 public static class Fitness
 {
-    public const double BlockedDivisionPenalty = 1.0;
+    public const double BlockedDivisionPenalty = 0.8;
 
     public static double Evaluate(IReadOnlyList<Vec3> cells, IReadOnlyList<Vec3> targetPoints)
     {
@@ -31,6 +33,14 @@ public static class Fitness
 
     public static double Evaluate(SimulationResult development, IReadOnlyList<Vec3> targetPoints)
     {
+        return Evaluate(development, targetPoints, BlockedDivisionPenalty);
+    }
+
+    public static double Evaluate(
+        SimulationResult development,
+        IReadOnlyList<Vec3> targetPoints,
+        double blockedDivisionPenalty)
+    {
         if (development == null)
         {
             throw new ArgumentNullException(nameof(development));
@@ -39,7 +49,7 @@ public static class Fitness
         int attempts = development.Cells.Count - 1 + development.BlockedDivisions;
         if (attempts > 0)
         {
-            score += BlockedDivisionPenalty * (double)development.BlockedDivisions / attempts;
+            score += blockedDivisionPenalty * (double)development.BlockedDivisions / attempts;
         }
         return score;
     }
