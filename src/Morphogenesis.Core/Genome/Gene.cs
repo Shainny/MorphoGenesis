@@ -1,6 +1,6 @@
 using Morphogenesis.Core.Geometry;
 
-namespace Morphogenesis.Core.Genome;
+namespace Morphogenesis.Core.Genetics;
 
 /// <summary>
 /// A single gene of a genome. It encodes how the cell reading it divides:

@@ -42,7 +42,7 @@ public sealed class GaOptions
 /// </summary>
 public sealed class GaResult
 {
-    public Morphogenesis.Core.Genome.Genome BestGenome { get; }
+    public Morphogenesis.Core.Genetics.Genome BestGenome { get; }
 
     public double BestFitness { get; }
 
@@ -51,7 +51,7 @@ public sealed class GaResult
 
     public int GenerationsRun { get; }
 
-    public GaResult(Morphogenesis.Core.Genome.Genome bestGenome, double bestFitness, List<double> history, int generationsRun)
+    public GaResult(Morphogenesis.Core.Genetics.Genome bestGenome, double bestFitness, List<double> history, int generationsRun)
     {
         BestGenome = bestGenome;
         BestFitness = bestFitness;

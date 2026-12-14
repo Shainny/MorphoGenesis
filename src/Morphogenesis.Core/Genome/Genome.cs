@@ -1,4 +1,4 @@
-namespace Morphogenesis.Core.Genome;
+namespace Morphogenesis.Core.Genetics;
 
 /// <summary>
 /// A genome is an ordered sequence of genes. Cells do not own a copy of the

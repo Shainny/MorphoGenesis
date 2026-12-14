@@ -1,4 +1,4 @@
-using Morphogenesis.Core.Genome;
+using Morphogenesis.Core.Genetics;
 using Morphogenesis.Core.Geometry;
 using Xunit;
 
