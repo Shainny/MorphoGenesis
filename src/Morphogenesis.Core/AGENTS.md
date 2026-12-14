@@ -1,0 +1,35 @@
+# AGENTS.md - Morphogenesis.Core
+
+## Layout
+
+| Functionality | File |
+|---|---|
+| 3D vector math | `Geometry/Vec3.cs` |
+| Gene model | `Genome/Gene.cs` |
+| Genome model + validation | `Genome/Genome.cs` |
+| JSON import/export | `Genome/GenomeJson.cs` |
+| Cell model | `Simulation/Cell.cs` |
+| Development engine | `Simulation/Simulation.cs` |
+| Run bounds | `Simulation/SimulationOptions.cs` |
+| Target shape samplers | `Evolution/TargetShapes.cs` |
+| Fitness score | `Evolution/Fitness.cs` |
+| GA options/result | `Evolution/GaOptions.cs` |
+| Genetic algorithm | `Evolution/GeneticAlgorithm.cs` |
+
+## Do
+
+- Keep everything deterministic (seeded RNG only in the GA).
+- Mirror every semantic change in the JS port (`web/js/simulation.js`,
+  `web/js/genome.js`, `web/js/ga.js`) and its Node tests
+  (`web/tests/engine.test.mjs`).
+- Add/adjust xUnit tests in `src/Morphogenesis.Tests` for any behavior change.
+- Use Allman braces, English identifiers and comments.
+
+## Do not
+
+- Do not add external dependencies (System.Text.Json is enough).
+- Do not change the JSON schema without bumping `Genome.Version` and updating
+  both engines and their tests.
+- Do not let `Simulation` throw on odd genomes; it must respect
+  `MaxCycles` / `MaxCells` and terminate for any valid genome.
+- Do not couple this library to console I/O or UI concerns.

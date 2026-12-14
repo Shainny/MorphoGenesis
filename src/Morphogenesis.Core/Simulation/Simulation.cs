@@ -1,0 +1,78 @@
+using Morphogenesis.Core.Genome;
+
+namespace Morphogenesis.Core.Simulation;
+
+/// <summary>
+/// Deterministic development engine.
+///
+/// Each cycle, every living cell (in creation order) reads the gene at its
+/// program counter and divides:
+///   - the child is placed one cell spacing away, along the gene direction;
+///   - the child inherits the start index and division count of the gene;
+///   - the parent moves to the next gene and loses one unit of energy.
+/// Cells without energy stop dividing. Children only act from the next cycle.
+/// The simulation stops when MaxCycles is reached, when no cell can divide,
+/// or when the cell limit is hit.
+/// </summary>
+public sealed class Simulation
+{
+    public SimulationResult Run(Genome genome, SimulationOptions options)
+    {
+        if (genome == null)
+        {
+            throw new ArgumentNullException(nameof(genome));
+        }
+        if (options == null)
+        {
+            throw new ArgumentNullException(nameof(options));
+        }
+        genome.Validate();
+
+        var cells = new List<Cell> { new Cell(Geometry.Vec3.Zero, 0, 1, 0, -1) };
+        bool hitCellLimit = false;
+        int cycle;
+        for (cycle = 0; cycle < options.MaxCycles; cycle++)
+        {
+            int count = cells.Count;
+            bool anyDivision = false;
+            for (int i = 0; i < count; i++)
+            {
+                Cell cell = cells[i];
+                if (cell.Energy <= 0)
+                {
+                    continue;
+                }
+                if (cells.Count >= options.MaxCells)
+                {
+                    hitCellLimit = true;
+                    break;
+                }
+                Gene gene = genome[cell.ProgramCounter];
+                Vec3 direction = gene.Direction;
+                if (direction.LengthSquared < 1e-12)
+                {
+                    direction = Geometry.Vec3.UnitX;
+                }
+                else
+                {
+                    direction = direction.Normalized();
+                }
+                var child = new Cell(
+                    cell.Position + direction * genome.CellSpacing,
+                    gene.StartIndex,
+                    gene.Divisions,
+                    cycle + 1,
+                    i);
+                cells.Add(child);
+                cell.ProgramCounter = genome.Wrap(cell.ProgramCounter + 1);
+                cell.Energy -= 1;
+                anyDivision = true;
+            }
+            if (!anyDivision)
+            {
+                break;
+            }
+        }
+        return new SimulationResult(cells, cycle, hitCellLimit);
+    }
+}

@@ -1,0 +1,188 @@
+using System.Text.Json;
+using Morphogenesis.Core.Evolution;
+using Morphogenesis.Core.Genome;
+using Morphogenesis.Core.Geometry;
+using Morphogenesis.Core.Simulation;
+
+namespace Morphogenesis.Console;
+
+/// <summary>
+/// Command line entry point.
+///
+///   simulate  develop a genome JSON file and export the cell cluster
+///   evolve    search a genome matching a target shape with a genetic algorithm
+///
+/// Examples:
+///   dotnet run --project src/Morphogenesis.Console -- simulate --genome genomes/sphere.json --cycles 40 --out cells.json
+///   dotnet run --project src/Morphogenesis.Console -- evolve --target sphere --radius 5 --generations 150 --out best.json
+/// </summary>
+public static class Program
+{
+    public static int Main(string[] args)
+    {
+        if (args.Length == 0)
+        {
+            PrintUsage();
+            return 1;
+        }
+        try
+        {
+            switch (args[0].ToLowerInvariant())
+            {
+                case "simulate":
+                    return RunSimulate(ParseOptions(args.Skip(1)));
+                case "evolve":
+                    return RunEvolve(ParseOptions(args.Skip(1)));
+                default:
+                    PrintUsage();
+                    return 1;
+            }
+        }
+        catch (InvalidGenomeException e)
+        {
+            System.Console.Error.WriteLine($"Genome error: {e.Message}");
+            return 2;
+        }
+        catch (Exception e) when (e is ArgumentException or IOException)
+        {
+            System.Console.Error.WriteLine($"Error: {e.Message}");
+            return 2;
+        }
+    }
+
+    private static int RunSimulate(Dictionary<string, string> options)
+    {
+        string genomePath = Require(options, "--genome");
+        Genome genome = GenomeJson.LoadFile(genomePath);
+        var simulationOptions = new SimulationOptions
+        {
+            MaxCycles = GetInt(options, "--cycles", 48),
+            MaxCells = GetInt(options, "--max-cells", 8192)
+        };
+        SimulationResult result = new Simulation().Run(genome, simulationOptions);
+        string outPath = Get(options, "--out", "cells.json");
+        WriteCells(result, genome.Name, outPath);
+
+        System.Console.WriteLine($"Genome:    {genome.Name} ({genome.Count} genes)");
+        System.Console.WriteLine($"Cycles:    {result.CyclesRun}");
+        System.Console.WriteLine($"Cells:     {result.Cells.Count}");
+        System.Console.WriteLine($"Cell file: {outPath}");
+        return 0;
+    }
+
+    private static int RunEvolve(Dictionary<string, string> options)
+    {
+        string shapeName = Get(options, "--target", "sphere");
+        double size = GetDouble(options, "--size", 5.0);
+        ITargetShape target = TargetShapes.FromName(shapeName, size);
+        var gaOptions = new GaOptions
+        {
+            GenomeLength = GetInt(options, "--genes", 24),
+            PopulationSize = GetInt(options, "--population", 100),
+            Generations = GetInt(options, "--generations", 150),
+            MaxCycles = GetInt(options, "--cycles", 48),
+            MaxDivisions = GetInt(options, "--max-divisions", 6),
+            Seed = GetInt(options, "--seed", 1234)
+        };
+        System.Console.WriteLine($"Evolving {gaOptions.PopulationSize} genomes of {gaOptions.GenomeLength} genes for {gaOptions.Generations} generations...");
+        GaResult result = new GeneticAlgorithm(target, gaOptions).Evolve((generation, fitness) =>
+        {
+            if ((generation + 1) % 10 == 0 || generation == 0)
+            {
+                System.Console.WriteLine($"  generation {generation + 1,4}: best fitness = {fitness:F4}");
+            }
+            return false;
+        });
+
+        string outPath = Get(options, "--out", "best-genome.json");
+        GenomeJson.SaveFile(result.BestGenome, outPath);
+        System.Console.WriteLine($"Done. Best fitness: {result.BestFitness:F4} (lower is better)");
+        System.Console.WriteLine($"Best genome saved to: {outPath}");
+        return 0;
+    }
+
+    private static void WriteCells(SimulationResult result, string genomeName, string path)
+    {
+        string? directory = Path.GetDirectoryName(Path.GetFullPath(path));
+        if (!string.IsNullOrEmpty(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+        using var stream = new FileStream(path, FileMode.Create);
+        using var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true });
+        writer.WriteStartObject();
+        writer.WriteString("format", "morphogenesis.cells");
+        writer.WriteNumber("version", 1);
+        writer.WriteString("genome", genomeName);
+        writer.WriteNumber("cycle", result.CyclesRun);
+        writer.WriteNumber("count", result.Cells.Count);
+        writer.WritePropertyName("positions");
+        writer.WriteStartArray();
+        foreach (Cell cell in result.Cells)
+        {
+            writer.WriteStartArray();
+            writer.WriteNumberValue(cell.Position.X);
+            writer.WriteNumberValue(cell.Position.Y);
+            writer.WriteNumberValue(cell.Position.Z);
+            writer.WriteEndArray();
+        }
+        writer.WriteEndArray();
+        writer.WriteEndObject();
+    }
+
+    private static Dictionary<string, string> ParseOptions(IEnumerable<string> args)
+    {
+        var options = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        string? key = null;
+        foreach (string arg in args)
+        {
+            if (arg.StartsWith("--", StringComparison.Ordinal))
+            {
+                key = arg;
+                options[key] = "";
+            }
+            else if (key != null)
+            {
+                options[key] = arg;
+                key = null;
+            }
+        }
+        return options;
+    }
+
+    private static string Get(Dictionary<string, string> options, string key, string fallback)
+    {
+        return options.TryGetValue(key, out string? value) && !string.IsNullOrEmpty(value) ? value : fallback;
+    }
+
+    private static string Require(Dictionary<string, string> options, string key)
+    {
+        if (!options.TryGetValue(key, out string? value) || string.IsNullOrEmpty(value))
+        {
+            throw new ArgumentException($"Missing required option {key}.");
+        }
+        return value;
+    }
+
+    private static int GetInt(Dictionary<string, string> options, string key, int fallback)
+    {
+        return options.TryGetValue(key, out string? value) && int.TryParse(value, out int parsed) ? parsed : fallback;
+    }
+
+    private static double GetDouble(Dictionary<string, string> options, string key, double fallback)
+    {
+        return options.TryGetValue(key, out string? value) && double.TryParse(value, out double parsed) ? parsed : fallback;
+    }
+
+    private static void PrintUsage()
+    {
+        System.Console.WriteLine("""
+            Morphogenesis - cell division organism simulator
+
+            Usage:
+              simulate --genome <file.json> [--cycles N] [--max-cells N] [--out cells.json]
+              evolve   --target sphere|box|cylinder [--size R] [--genes N] [--population N]
+                       [--generations N] [--seed N] [--out best-genome.json]
+            """);
+    }
+}
