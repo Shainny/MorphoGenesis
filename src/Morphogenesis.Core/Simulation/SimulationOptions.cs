@@ -1,4 +1,4 @@
-namespace Morphogenesis.Core.Simulation;
+namespace Morphogenesis.Core.Simulations;
 
 /// <summary>
 /// Bounds for a simulation run. They keep runaway genomes finite.

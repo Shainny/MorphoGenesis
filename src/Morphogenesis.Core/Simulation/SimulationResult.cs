@@ -1,6 +1,6 @@
 using Morphogenesis.Core.Geometry;
 
-namespace Morphogenesis.Core.Simulation;
+namespace Morphogenesis.Core.Simulations;
 
 /// <summary>
 /// Outcome of one simulation run: every cell produced, with the state of the

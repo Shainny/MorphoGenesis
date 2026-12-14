@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Morphogenesis.Core.Geometry;
 
-namespace Morphogenesis.Core.Genome;
+namespace Morphogenesis.Core.Genetics;
 
 /// <summary>
 /// Human readable JSON import/export for genomes. The on-disk format is:

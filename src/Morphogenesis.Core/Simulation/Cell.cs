@@ -1,6 +1,6 @@
 using Morphogenesis.Core.Geometry;
 
-namespace Morphogenesis.Core.Simulation;
+namespace Morphogenesis.Core.Simulations;
 
 /// <summary>
 /// A living cell. It only knows where it is, which gene it will read next

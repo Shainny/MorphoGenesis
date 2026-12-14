@@ -1,6 +1,6 @@
 using Morphogenesis.Core.Evolution;
-using Morphogenesis.Core.Genome;
-using Morphogenesis.Core.Simulation;
+using Morphogenesis.Core.Genetics;
+using Morphogenesis.Core.Simulations;
 using Xunit;
 
 namespace Morphogenesis.Tests;

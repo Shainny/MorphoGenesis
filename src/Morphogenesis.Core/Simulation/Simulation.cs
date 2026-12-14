@@ -1,6 +1,6 @@
-using Morphogenesis.Core.Genome;
+using Morphogenesis.Core.Genetics;
 
-namespace Morphogenesis.Core.Simulation;
+namespace Morphogenesis.Core.Simulations;
 
 /// <summary>
 /// Deterministic development engine.
