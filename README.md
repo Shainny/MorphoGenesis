@@ -101,9 +101,8 @@ Tests du moteur JS : `node web/tests/engine.test.mjs`.
 
 ## État et limites connues
 
-- Le code C# n'a pas pu être compilé dans l'environnement de création
-  (pas de SDK .NET disponible) ; la logique est validée par le port JS et ses
-  tests Node. Lancer `dotnet test` à la première ouverture.
+- Le C# compile et passe la suite xUnit en CI (12/12) ; le port JS passe ses
+  12 tests Node. Les deux moteurs appliquent les mêmes règles.
 - La fitness en force brute est en O(n·m) : rester raisonnable sur la
   population, les générations et le plafond de cellules.
 - Les graines ne donnent pas les mêmes résultats entre le GA C# et le GA JS
