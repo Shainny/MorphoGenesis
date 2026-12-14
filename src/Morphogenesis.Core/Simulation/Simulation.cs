@@ -41,6 +41,7 @@ public sealed class Simulation
         var occupancy = new OccupancyGrid(genome.CellSpacing);
         occupancy.Add(cells[0].Position);
         bool hitCellLimit = false;
+        int blockedDivisions = 0;
         int cycle;
         for (cycle = 0; cycle < options.MaxCycles; cycle++)
         {
@@ -72,6 +73,7 @@ public sealed class Simulation
                 if (occupancy.IsOccupied(childPosition))
                 {
                     cell.Energy = 0;
+                    blockedDivisions++;
                     continue;
                 }
                 occupancy.Add(childPosition);
@@ -91,6 +93,6 @@ public sealed class Simulation
                 break;
             }
         }
-        return new SimulationResult(cells, cycle, hitCellLimit);
+        return new SimulationResult(cells, cycle, hitCellLimit, blockedDivisions);
     }
 }

@@ -88,6 +88,7 @@ public class SimulationTests
 
         Assert.Equal(2, result.Cells.Count);
         Assert.Equal(0, result.Cells[1].Energy);
+        Assert.Equal(1, result.BlockedDivisions);
     }
 
     [Fact]

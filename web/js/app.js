@@ -33,6 +33,7 @@
             cyclesValue: document.getElementById('cycles-value'),
             cellsCount: document.getElementById('cells-count'),
             cycleCount: document.getElementById('cycle-count'),
+            blockedCount: document.getElementById('blocked-count'),
             fitnessValue: document.getElementById('fitness-value'),
             targetShape: document.getElementById('target-shape'),
             targetSize: document.getElementById('target-size'),
@@ -83,12 +84,14 @@
             viewer.render(simState.cells, targetPoints, genome.cellSpacing * 0.45);
             elements.cellsCount.textContent = String(simState.cells.length);
             elements.cycleCount.textContent = String(simState.cycle);
+            elements.blockedCount.textContent = String(simState.blocked || 0);
             var target = currentTarget();
             if (target && simState.cells.length > 1) {
                 var points = target.samplePoints(150);
                 var development = simulation.run(genome, { maxCycles: elements.cycles.value, maxCells: 8192 });
+                elements.blockedCount.textContent = String(development.blockedDivisions);
                 elements.fitnessValue.textContent = Morpho.Fitness
-                    .evaluate(development.cells.map(function (cell) { return cell.position; }), points)
+                    .evaluate(development.cells.map(function (cell) { return cell.position; }), points, development.blockedDivisions)
                     .toFixed(3);
             } else {
                 elements.fitnessValue.textContent = '-';

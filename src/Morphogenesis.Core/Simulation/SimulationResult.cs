@@ -4,7 +4,8 @@ namespace Morphogenesis.Core.Simulations;
 
 /// <summary>
 /// Outcome of one simulation run: every cell produced, with the state of the
-/// embryo when growth stopped.
+/// embryo when growth stopped, and how many division attempts were cancelled
+/// by the collision rule.
 /// </summary>
 public sealed class SimulationResult
 {
@@ -14,11 +15,14 @@ public sealed class SimulationResult
 
     public bool HitCellLimit { get; }
 
-    public SimulationResult(List<Cell> cells, int cyclesRun, bool hitCellLimit)
+    public int BlockedDivisions { get; }
+
+    public SimulationResult(List<Cell> cells, int cyclesRun, bool hitCellLimit, int blockedDivisions)
     {
         Cells = cells;
         CyclesRun = cyclesRun;
         HitCellLimit = hitCellLimit;
+        BlockedDivisions = blockedDivisions;
     }
 
     public List<Vec3> Positions()

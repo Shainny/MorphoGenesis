@@ -66,6 +66,7 @@ public static class Program
         System.Console.WriteLine($"Genome:    {genome.Name} ({genome.Count} genes)");
         System.Console.WriteLine($"Cycles:    {result.CyclesRun}");
         System.Console.WriteLine($"Cells:     {result.Cells.Count}");
+        System.Console.WriteLine($"Blocked:   {result.BlockedDivisions}");
         System.Console.WriteLine($"Cell file: {outPath}");
         return 0;
     }

@@ -42,6 +42,11 @@ authoritative in-repository copy and must be kept in sync.
    dividing cell loses all its remaining energy. Divisions are processed in
    creation order (order of appearance); children become obstacles as soon
    as they are created.
+5. **Fitness blocked-division penalty.** When the fitness is computed from a
+   full development result, divisions cancelled by the collision rule add
+   `1.0 * blocked / (divisions + blocked)` to the score (penalizing genomes
+   whose lineages stop early and leave genes unexpressed). Both engines must
+   implement the same formula and weight.
 
 ## Build / test commands
 
@@ -68,6 +73,6 @@ authoritative in-repository copy and must be kept in sync.
 
 ## Known state
 
-- CI is green: the C# solution builds and passes the xUnit suite (12/12) and
-  the JS port passes its Node suite (12/12) on GitHub Actions
+- CI is green: the C# solution builds and passes the xUnit suite (15/15) and
+  the JS port passes its Node suite (15/15) on GitHub Actions
   (`.github/workflows/ci.yml`).

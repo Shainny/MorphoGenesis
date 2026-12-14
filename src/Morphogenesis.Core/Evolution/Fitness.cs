@@ -1,4 +1,5 @@
 using Morphogenesis.Core.Geometry;
+using Morphogenesis.Core.Simulations;
 
 namespace Morphogenesis.Core.Evolution;
 
@@ -7,9 +8,16 @@ namespace Morphogenesis.Core.Evolution;
 /// target point cloud; larger is worse. The score is symmetric so that both
 /// missing coverage and cells outside the shape are penalized:
 ///   score = mean(cell to nearest target) + mean(target to nearest cell)
+///
+/// When a full development is provided, divisions cancelled by the collision
+/// rule add a penalty: genomes whose lineages are stopped early leave parts
+/// of the genome unexpressed, so they are pushed out of the population.
+///   score += BlockedDivisionPenalty * blocked / (divisions + blocked)
 /// </summary>
 public static class Fitness
 {
+    public const double BlockedDivisionPenalty = 1.0;
+
     public static double Evaluate(IReadOnlyList<Vec3> cells, IReadOnlyList<Vec3> targetPoints)
     {
         if (cells == null || cells.Count == 0 || targetPoints == null || targetPoints.Count == 0)
@@ -19,6 +27,21 @@ public static class Fitness
         double cellToTarget = MeanNearestDistance(cells, targetPoints);
         double targetToCell = MeanNearestDistance(targetPoints, cells);
         return cellToTarget + targetToCell;
+    }
+
+    public static double Evaluate(SimulationResult development, IReadOnlyList<Vec3> targetPoints)
+    {
+        if (development == null)
+        {
+            throw new ArgumentNullException(nameof(development));
+        }
+        double score = Evaluate(development.Positions(), targetPoints);
+        int attempts = development.Cells.Count - 1 + development.BlockedDivisions;
+        if (attempts > 0)
+        {
+            score += BlockedDivisionPenalty * (double)development.BlockedDivisions / attempts;
+        }
+        return score;
     }
 
     private static double MeanNearestDistance(IReadOnlyList<Vec3> from, IReadOnlyList<Vec3> to)

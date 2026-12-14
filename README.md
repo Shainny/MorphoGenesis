@@ -70,6 +70,12 @@ The target shape is sampled as a deterministic point cloud. The score is the
 symmetric sum of mean nearest-neighbor distances:
 `mean(cell -> target) + mean(target -> cell)`. 0 means a perfect match.
 
+Divisions cancelled by the collision rule add a penalty
+(`blocked / (divisions + blocked)`, weight 1.0): a genome whose lineages are
+stopped early leaves parts of itself unexpressed, so the genetic algorithm
+pushes those genomes out of the population. The penalty only applies when the
+fitness is computed from a full development result.
+
 ## Genetic algorithm
 
 Fixed-length genome population, elitism, tournament selection, one-point

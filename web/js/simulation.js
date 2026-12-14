@@ -67,7 +67,7 @@
     /*
      * Runs a full development and returns
      * { cells: [{position, programCounter, energy, birthCycle, parentIndex}],
-     *   cyclesRun, hitCellLimit }.
+     *   cyclesRun, hitCellLimit, blockedDivisions }.
      */
     Morpho.Simulation.prototype.run = function (genome, options) {
         options = options || {};
@@ -85,6 +85,7 @@
         var occupancy = createOccupancyGrid(genome.cellSpacing);
         gridAdd(occupancy, cells[0].position);
         var hitCellLimit = false;
+        var blockedDivisions = 0;
         var cycle;
         for (cycle = 0; cycle < maxCycles; cycle++) {
             var count = cells.length;
@@ -108,6 +109,7 @@
                 var childPosition = Vec3.add(cell.position, Vec3.scale(direction, genome.cellSpacing));
                 if (gridOccupied(occupancy, childPosition)) {
                     cell.energy = 0;
+                    blockedDivisions += 1;
                     continue;
                 }
                 gridAdd(occupancy, childPosition);
@@ -126,7 +128,7 @@
                 break;
             }
         }
-        return { cells: cells, cyclesRun: cycle, hitCellLimit: hitCellLimit };
+        return { cells: cells, cyclesRun: cycle, hitCellLimit: hitCellLimit, blockedDivisions: blockedDivisions };
     };
 
     /*
@@ -162,6 +164,7 @@
             var childPosition = Vec3.add(cell.position, Vec3.scale(direction, genome.cellSpacing));
             if (gridOccupied(state.occupancy, childPosition)) {
                 cell.energy = 0;
+                state.blocked = (state.blocked || 0) + 1;
                 continue;
             }
             gridAdd(state.occupancy, childPosition);
@@ -190,6 +193,7 @@
                 parentIndex: -1
             }],
             cycle: 0,
+            blocked: 0,
             occupancy: null
         };
     };
