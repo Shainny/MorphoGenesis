@@ -278,6 +278,7 @@
             runner = new Morpho.GaRunner(target, options);
             elements.evolveRun.disabled = true;
             elements.evolveStop.disabled = false;
+            elements.useBest.disabled = false;
             evolveTimer = setInterval(function () {
                 for (var i = 0; i < 2 && !runner.done(); i++) {
                     runner.step();
