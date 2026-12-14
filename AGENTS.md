@@ -31,6 +31,8 @@ evolves genomes whose development approximates a target shape.
 - C#: `dotnet build Morphogenesis.sln && dotnet test Morphogenesis.sln`
 - JS engine: `node web/tests/engine.test.mjs`
 - Web viewer: open `web/index.html` (no build, works from `file://`).
+- CI: GitHub Actions runs both suites on every push/PR
+  (`.github/workflows/ci.yml`).
 
 ## Do
 
