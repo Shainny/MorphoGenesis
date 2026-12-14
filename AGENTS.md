@@ -20,12 +20,11 @@ evolves genomes whose development approximates a target shape.
 1. **AI commit prefix.** Every AI must start its commit messages with its
    name in brackets, e.g. `[Mistral]`, `[Claude]`, `[Codex]`.
    Example: `[Mistral] Add collision handling to the simulation`.
-2. **Language policy.** Code, comments, documentation, README files and
+2. **Language policy.** Code, comments, documentation, README.md files and
    AGENTS.md files must be written in English. User-facing UI strings should
    be English too unless explicitly decided otherwise.
 
-These rules are also recorded in the Vibe Code project rules. Agents cannot
-edit the Vibe platform project rules themselves: this AGENTS.md is the
+This AGENTS.md is the
 authoritative in-repository copy and must be kept in sync.
 
 ## Key invariants
