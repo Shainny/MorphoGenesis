@@ -10,9 +10,10 @@
 | Target shapes + fitness | `js/fitness.js` |
 | Genetic algorithm (steppable runner) | `js/ga.js` |
 | 3D canvas renderer | `js/viewer3d.js` |
-| Built-in sample genomes | `js/samples.js` |
+| Sample genomes (source of truth) | `../samples/*.json`, listed in `../samples/manifest.json`; the viewer fetches them live |
+| Embedded samples fallback | `js/samples.js` (generated: `node scripts/generate-samples.mjs` - do not edit) |
 | UI wiring | `js/app.js` |
-| Evolved example genomes | `genomes/*.json` (regenerate: `node scripts/evolve-samples.mjs`) |
+| Evolved example genomes | `../samples/*-evolved.json` (regenerate: `node scripts/evolve-samples.mjs`) |
 | Engine tests (Node) | `tests/engine.test.mjs` |
 
 ## Do

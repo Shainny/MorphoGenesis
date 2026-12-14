@@ -13,7 +13,9 @@ evolves genomes whose development approximates a target shape.
 | `src/Morphogenesis.Console` | .NET CLI (`simulate`, `evolve`) | same pattern |
 | `src/Morphogenesis.Tests` | xUnit suite for the C# engine | same pattern |
 | `web/` | Zero-build browser viewer + faithful JS port of the engine | `web/README.md`, `web/AGENTS.md` |
-| `scripts/evolve-samples.mjs` | Regenerates `web/genomes/*.json` example genomes | - |
+| `samples/` | Example genomes, one human-readable JSON file per genome (`manifest.json` lists them) | - |
+| `scripts/evolve-samples.mjs` | Regenerates the evolved genomes in `samples/` | - |
+| `scripts/generate-samples.mjs` | Regenerates the `web/js/samples.js` embedded fallback from `samples/` | - |
 | `scripts/render-gif.mjs` | Renders `docs/star-growth.gif` (viewer-style growth animation embedded in the README) | - |
 
 ## Project rules (binding for every agent, human or AI)
@@ -69,8 +71,10 @@ authoritative in-repository copy and must be kept in sync.
 ## Do not
 
 - Do not create new repositories or push without being asked.
-- Do not regenerate `web/genomes/*.json` with different GA options without
-  noting it in the commit message.
+- Do not regenerate the evolved genomes in `samples/*.json` with different
+  GA options without noting it in the commit message.
+- Do not edit `web/js/samples.js` by hand; it is generated from
+  `samples/*.json` by `scripts/generate-samples.mjs`.
 - Do not add dependencies to any project without a strong reason; the C#
   side uses only the BCL.
 

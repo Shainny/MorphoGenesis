@@ -1,0 +1,9 @@
+{
+    "samples": [
+        { "name": "chain", "label": "Filament (line)", "file": "chain.json" },
+        { "name": "branch", "label": "Branched tree", "file": "branch.json" },
+        { "name": "star", "label": "5-branch star", "file": "star.json" },
+        { "name": "sphere-evolved", "label": "Evolved sphere", "file": "sphere-evolved.json" },
+        { "name": "box-evolved", "label": "Evolved box", "file": "box-evolved.json" }
+    ]
+}

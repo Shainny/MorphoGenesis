@@ -1,0 +1,9 @@
+{
+    "format": "morphogenesis.genome",
+    "version": 1,
+    "name": "chain",
+    "cellSpacing": 1,
+    "genes": [
+        { "direction": [1, 0, 0], "startIndex": 1, "divisions": 9 }
+    ]
+}

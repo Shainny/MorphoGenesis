@@ -19,7 +19,10 @@ approaches a target shape (sphere, box, cylinder).
 | `src/Morphogenesis.Console` | .NET CLI: `simulate` (develop a genome) and `evolve` (search a genome for a target shape) |
 | `src/Morphogenesis.Tests` | xUnit suite for the C# engine |
 | `web/` | Zero-build web viewer (HTML/JS): same engine ported to JavaScript, 3D canvas rendering, interactive GA in the browser |
-| `scripts/evolve-samples.mjs` | Regenerates the evolved example genomes in `web/genomes/` |
+| `samples/` | Example genomes, one human-readable JSON file per genome (`manifest.json` lists them) |
+| `scripts/evolve-samples.mjs` | Regenerates the evolved example genomes in `samples/` |
+| `scripts/generate-samples.mjs` | Regenerates the `web/js/samples.js` embedded fallback from `samples/` |
+| `scripts/render-gif.mjs` | Renders `docs/star-growth.gif` (viewer-style growth animation embedded in this README) |
 
 ## The genome format (human readable JSON)
 
@@ -98,7 +101,7 @@ dotnet build Morphogenesis.sln
 dotnet test  Morphogenesis.sln
 
 # Develop a genome and export the cells
-dotnet run --project src/Morphogenesis.Console -- simulate --genome web/genomes/sphere-evolved.json --cycles 40 --out cells.json
+dotnet run --project src/Morphogenesis.Console -- simulate --genome samples/sphere-evolved.json --cycles 40 --out cells.json
 
 # Evolve toward a target shape
 dotnet run --project src/Morphogenesis.Console -- evolve --target sphere --size 3 --population 80 --generations 150 --out best-genome.json

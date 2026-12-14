@@ -8,7 +8,7 @@ beyond the Core project).
 ```bash
 # Develop a genome JSON file into a cell cluster, export the cluster
 dotnet run --project src/Morphogenesis.Console -- simulate \
-    --genome web/genomes/sphere-evolved.json --cycles 40 --out cells.json
+    --genome samples/sphere-evolved.json --cycles 40 --out cells.json
 
 # Search a genome matching a target shape with the genetic algorithm
 dotnet run --project src/Morphogenesis.Console -- evolve \
