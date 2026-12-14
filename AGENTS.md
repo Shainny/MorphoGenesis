@@ -76,5 +76,5 @@ authoritative in-repository copy and must be kept in sync.
 ## Known state
 
 - CI is green: the C# solution builds and passes the xUnit suite (15/15) and
-  the JS port passes its Node suite (15/15) on GitHub Actions
+  the JS port passes its Node suite (14/14) on GitHub Actions
   (`.github/workflows/ci.yml`).
