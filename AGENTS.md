@@ -26,6 +26,19 @@ evolves genomes whose development approximates a target shape.
 2. **Language policy.** Code, comments, documentation, README.md files and
    AGENTS.md files must be written in English. User-facing UI strings should
    be English too unless explicitly decided otherwise.
+3. **PR comment prefix.** Every comment an AI writes on a pull request
+   (review comments, replies, summaries) must start with its name in
+   brackets, e.g. `[Mistral]`, exactly like commit messages.
+4. **Rebase-based integration.** Branches must be rebased on the latest
+   `main` before a PR is accepted; GitHub's automatic merge does not apply.
+   Branches land on `main` through rebase and fast-forward only - no merge
+   commits, no squash. Stacked PRs must be rebased onto `main` once their
+   base PR has landed.
+5. **No new warnings.** A pull request must not introduce new compiler
+   warnings. Warnings already accepted in earlier PRs are listed in
+   `warnings-baseline.txt` (one warning code per line) and are tolerated.
+   CI annotates every new warning on the run: warnings do not block a PR,
+   they are an indicator of quality degradation.
 
 This AGENTS.md is the
 authoritative in-repository copy and must be kept in sync.
