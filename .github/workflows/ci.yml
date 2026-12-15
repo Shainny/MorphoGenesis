@@ -29,7 +29,7 @@ jobs:
       - name: Report new compiler warnings
         if: always()
         run: |
-          grep -oE "warning [A-Z]+[0-9]+" build.log | sort -u > current-warnings.txt || true
+          grep -oE "warning [A-Z]+[0-9]+" build.log | awk '{print $2}' | sort -u > current-warnings.txt || true
           grep -vE '^\s*(#|$)' warnings-baseline.txt | sort -u > accepted-warnings.txt || true
           comm -13 accepted-warnings.txt current-warnings.txt > new-warnings.txt
           if [ -s new-warnings.txt ]; then
