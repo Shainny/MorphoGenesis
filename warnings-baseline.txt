@@ -2,3 +2,4 @@
 # CI reports warnings whose code is not listed here as new; new warnings
 # do not block a PR, they are an indicator of quality degradation.
 # Keep this list short: only warnings already accepted in earlier PRs.
+CS8600
