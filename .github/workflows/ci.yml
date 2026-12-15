@@ -21,10 +21,10 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
-          dotnet build Morphogenesis.sln --configuration Release 2>&1 | tee build.log
+          dotnet build engine/csharp/Morphogenesis.sln --configuration Release 2>&1 | tee build.log
 
       - name: Test
-        run: dotnet test Morphogenesis.sln --configuration Release --no-build --verbosity normal
+        run: dotnet test engine/csharp/Morphogenesis.sln --configuration Release --no-build --verbosity normal
 
       - name: Report new C# warnings
         if: always()
@@ -67,7 +67,7 @@ jobs:
 
       - name: Run engine tests
         run: |
-          node web/tests/engine.test.mjs 2> node-warnings.log
+          node engine/js/tests/engine.test.mjs 2> node-warnings.log
 
       - name: Report new JS warnings
         if: always()

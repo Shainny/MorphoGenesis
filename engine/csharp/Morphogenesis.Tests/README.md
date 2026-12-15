@@ -1,7 +1,7 @@
 # Morphogenesis.Tests
 
 xUnit test suite for the C# engine. Mirrors the Node tests of the JS port
-(`web/tests/engine.test.mjs`) so both engines are held to the same behavior.
+(`engine/js/tests/engine.test.mjs`) so both engines are held to the same behavior.
 
 ## Suites
 

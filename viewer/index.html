@@ -149,6 +149,16 @@
         </section>
 
         <section>
+            <h2>Engine</h2>
+            <label for="engine-select">Development engine</label>
+            <select id="engine-select">
+                <option value="js" selected>JavaScript (browser)</option>
+                <option value="csharp" disabled>C# (server)</option>
+            </select>
+            <div class="stats"><span id="engine-info">in-browser JS engine</span></div>
+        </section>
+
+        <section>
             <h2>Development</h2>
             <button id="play-btn">Play</button>
             <button id="step-btn">Step +1 cycle</button>
@@ -202,11 +212,11 @@
         </section>
     </div>
 </main>
-<script src="js/morpho.js"></script>
-<script src="js/genome.js"></script>
-<script src="js/simulation.js"></script>
-<script src="js/fitness.js"></script>
-<script src="js/ga.js"></script>
+<script src="../engine/js/morpho.js"></script>
+<script src="../engine/js/genome.js"></script>
+<script src="../engine/js/simulation.js"></script>
+<script src="../engine/js/fitness.js"></script>
+<script src="../engine/js/ga.js"></script>
 <script src="js/viewer3d.js"></script>
 <script src="js/samples.js"></script>
 <script src="js/app.js"></script>

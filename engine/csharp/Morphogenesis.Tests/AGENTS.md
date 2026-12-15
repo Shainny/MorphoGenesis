@@ -11,7 +11,7 @@
 ## Do
 
 - Mirror every engine behavior change here AND in the JS tests
-  (`web/tests/engine.test.mjs`).
+  (`engine/js/tests/engine.test.mjs`).
 - Keep tests deterministic (fixed seeds, no timing assertions).
 - Keep the suite fast: small GA configurations are enough to prove progress
   and reproducibility.

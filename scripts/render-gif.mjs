@@ -2,7 +2,7 @@
  * Renders an animated GIF of a sample growing in the web viewer, e.g.:
  *   node scripts/render-gif.mjs
  *
- * The frame rendering mirrors web/js/viewer3d.js (orthographic projection,
+ * The frame rendering mirrors viewer/js/viewer3d.js (orthographic projection,
  * depth-sorted discs, rainbow hue by birth cycle, depth lightness) but draws
  * into a raw pixel buffer instead of a canvas, so it runs in plain Node.
  * The GIF89a encoding (palette quantization + LZW) is implemented here too,
@@ -18,9 +18,9 @@ import { dirname, join } from 'path';
 
 const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-require(join(root, 'web/js/morpho.js'));
-require(join(root, 'web/js/genome.js'));
-require(join(root, 'web/js/simulation.js'));
+require(join(root, 'engine/js/morpho.js'));
+require(join(root, 'engine/js/genome.js'));
+require(join(root, 'engine/js/simulation.js'));
 
 const Morpho = globalThis.Morpho;
 

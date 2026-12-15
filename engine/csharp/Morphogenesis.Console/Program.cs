@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Morphogenesis.Console.Serving;
 using Morphogenesis.Core.Evolution;
 using Morphogenesis.Core.Genetics;
 using Morphogenesis.Core.Geometry;
@@ -11,10 +12,12 @@ namespace Morphogenesis.Console;
 ///
 ///   simulate  develop a genome JSON file and export the cell cluster
 ///   evolve    search a genome matching a target shape with a genetic algorithm
+///   serve     serve the viewer on localhost with the C# engine as its API
 ///
-/// Examples:
-///   dotnet run --project src/Morphogenesis.Console -- simulate --genome genomes/sphere.json --cycles 40 --out cells.json
-///   dotnet run --project src/Morphogenesis.Console -- evolve --target sphere --radius 5 --generations 150 --out best.json
+/// Examples (run from the repository root):
+///   dotnet run --project engine/csharp/Morphogenesis.Console -- simulate --genome samples/sphere-evolved.json --cycles 40 --out cells.json
+///   dotnet run --project engine/csharp/Morphogenesis.Console -- evolve --target sphere --size 5 --generations 150 --out best.json
+///   dotnet run --project engine/csharp/Morphogenesis.Console -- serve --port 8080
 /// </summary>
 public static class Program
 {
@@ -33,6 +36,8 @@ public static class Program
                     return RunSimulate(ParseOptions(args.Skip(1)));
                 case "evolve":
                     return RunEvolve(ParseOptions(args.Skip(1)));
+                case "serve":
+                    return RunServe(ParseOptions(args.Skip(1)));
                 default:
                     PrintUsage();
                     return 1;
@@ -68,6 +73,27 @@ public static class Program
         System.Console.WriteLine($"Cells:     {result.Cells.Count}");
         System.Console.WriteLine($"Blocked:   {result.BlockedDivisions}");
         System.Console.WriteLine($"Cell file: {outPath}");
+        return 0;
+    }
+
+    private static int RunServe(Dictionary<string, string> options)
+    {
+        int port = GetInt(options, "--port", 8080);
+        string viewerRoot = Get(options, "--root", "viewer");
+        string assetsRoot = Get(options, "--assets", Path.Combine(viewerRoot, ".."));
+        if (!Directory.Exists(viewerRoot))
+        {
+            System.Console.Error.WriteLine($"Viewer root not found: {Path.GetFullPath(viewerRoot)} (run from the repository root or pass --root).");
+            return 2;
+        }
+        var router = new ApiRouter(viewerRoot, assetsRoot);
+        var server = new HttpServer(port, router.Handle);
+        server.Start();
+        System.Console.WriteLine($"Morphogenesis viewer served by the C# engine.");
+        System.Console.WriteLine($"Open:       http://localhost:{server.Port}/");
+        System.Console.WriteLine($"Engine API: /api/engine-info, POST /api/simulate");
+        System.Console.WriteLine("Press Ctrl+C to stop.");
+        Thread.Sleep(Timeout.Infinite);
         return 0;
     }
 
@@ -187,6 +213,7 @@ public static class Program
               simulate --genome <file.json> [--cycles N] [--max-cells N] [--out cells.json]
               evolve   --target sphere|box|cylinder [--size R] [--genes N] [--population N]
                        [--generations N] [--seed N] [--out best-genome.json]
+              serve    [--port 8080] [--root viewer] [--assets .]
             """);
     }
 }

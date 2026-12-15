@@ -16,12 +16,16 @@
         var playTimer = null;
         var evolveTimer = null;
         var runner = null;
+        var engineMode = 'js';
+        var remote = { development: null, displayCycle: 0, token: 0, error: false };
 
         var canvas = document.getElementById('viewport');
         var viewer = new Morpho.Viewer3D(canvas);
         var chart = document.getElementById('fitness-chart');
 
         var elements = {
+            engineSelect: document.getElementById('engine-select'),
+            engineInfo: document.getElementById('engine-info'),
             sampleSelect: document.getElementById('sample-select'),
             loadFile: document.getElementById('load-file'),
             saveGenome: document.getElementById('save-genome'),
@@ -87,9 +91,111 @@
             return isFinite(value) && value >= 0 ? value : Morpho.Fitness.blockedDivisionPenalty;
         }
 
+        function currentCells() {
+            if (engineMode !== 'csharp') {
+                return simState.cells;
+            }
+            if (!remote.development) {
+                return [];
+            }
+            var shown = [];
+            var cells = remote.development.cells;
+            for (var i = 0; i < cells.length; i++) {
+                if (cells[i].birthCycle <= remote.displayCycle) {
+                    shown.push(cells[i]);
+                }
+            }
+            return shown;
+        }
+
+        function refreshRemoteDevelopment() {
+            if (engineMode !== 'csharp') {
+                return;
+            }
+            var token = ++remote.token;
+            var body = {
+                genome: JSON.parse(Morpho.Genome.toJson(genome)),
+                maxCycles: maxCycles(),
+                maxCells: 8192,
+                blockedDivisionPenalty: parsePenaltyInput()
+            };
+            var target = currentTarget();
+            if (target) {
+                body.target = {
+                    shape: elements.targetShape.value,
+                    size: parseFloat(elements.targetSize.value),
+                    points: 150
+                };
+            }
+            fetch('/api/simulate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            })
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(function (development) {
+                    if (token !== remote.token) {
+                        return;
+                    }
+                    development.cells = development.cells.map(function (cell) {
+                        return {
+                            position: { x: cell.x, y: cell.y, z: cell.z },
+                            programCounter: cell.pc,
+                            energy: cell.energy,
+                            birthCycle: cell.cycle,
+                            parentIndex: cell.parent
+                        };
+                    });
+                    remote.development = development;
+                    remote.error = false;
+                    remote.displayCycle = Math.min(development.cyclesRun, maxCycles());
+                    render();
+                })
+                .catch(function () {
+                    if (token !== remote.token) {
+                        return;
+                    }
+                    remote.development = null;
+                    remote.error = true;
+                    render();
+                });
+        }
+
+        function detectServerEngine() {
+            fetch('/api/engine-info')
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(function (info) {
+                    if (info && info.engine === 'csharp') {
+                        var option = elements.engineSelect.querySelector('option[value="csharp"]');
+                        if (option) {
+                            option.disabled = false;
+                        }
+                        elements.engineInfo.textContent =
+                            'C# engine available - select it to develop with the server';
+                    }
+                })
+                .catch(function () {
+                    /* file:// or plain static hosting: JS engine only. */
+                });
+        }
+
         function render() {
-            viewer.render(simState.cells, targetPoints, genome.cellSpacing * 0.45);
-            elements.cellsCount.textContent = String(simState.cells.length);
+            viewer.render(currentCells(), targetPoints, genome.cellSpacing * 0.45);
+            elements.cellsCount.textContent = String(currentCells().length);
+            if (engineMode === 'csharp') {
+                renderRemoteStats();
+                return;
+            }
             elements.cycleCount.textContent = String(simState.cycle);
             elements.blockedCount.textContent = String(simState.blocked || 0);
             var target = currentTarget();
@@ -110,6 +216,23 @@
             }
         }
 
+        function renderRemoteStats() {
+            elements.cycleCount.textContent = String(remote.displayCycle);
+            var development = remote.development;
+            if (!development) {
+                elements.blockedCount.textContent = '-';
+                elements.expressedCount.textContent = '-';
+                elements.fitnessValue.textContent = remote.error ? 'engine error' : '-';
+                return;
+            }
+            elements.blockedCount.textContent = String(development.blockedDivisions);
+            elements.expressedCount.textContent =
+                development.expressedGenes + '/' + genome.genes.length;
+            elements.fitnessValue.textContent = development.fitness == null
+                ? '-'
+                : Number(development.fitness).toFixed(3);
+        }
+
         function updateGenomeInfo() {
             elements.genomeInfo.textContent = genome.name + ' - ' + genome.genes.length + ' genes';
             if (elements.sampleSelect.value !== 'file') {
@@ -128,7 +251,9 @@
             stopPlaying();
             simState = Morpho.Simulation.initialState();
             targetPoints = currentTargetPoints();
+            remote.displayCycle = 0;
             render();
+            refreshRemoteDevelopment();
         }
 
         function stopPlaying() {
@@ -141,6 +266,18 @@
         }
 
         function tick() {
+            if (engineMode === 'csharp') {
+                var limit = remote.development
+                    ? Math.min(remote.development.cyclesRun, maxCycles())
+                    : 0;
+                if (remote.displayCycle < limit) {
+                    remote.displayCycle += 1;
+                } else {
+                    stopPlaying();
+                }
+                render();
+                return;
+            }
             var grew = simulation.step(genome, simState, 8192);
             if (!grew || simState.cycle >= maxCycles()) {
                 stopPlaying();
@@ -164,7 +301,32 @@
         elements.reset.addEventListener('click', resetSimulation);
         elements.cycles.addEventListener('input', function () {
             elements.cyclesValue.textContent = elements.cycles.value;
-            if (!playing) {
+            if (!playing && engineMode !== 'csharp') {
+                render();
+            }
+        });
+        elements.cycles.addEventListener('change', function () {
+            if (engineMode === 'csharp') {
+                refreshRemoteDevelopment();
+            }
+        });
+        elements.evolveBlockedPenalty.addEventListener('change', function () {
+            if (engineMode === 'csharp') {
+                refreshRemoteDevelopment();
+            }
+        });
+        elements.engineSelect.addEventListener('change', function () {
+            engineMode = elements.engineSelect.value;
+            remote.development = null;
+            remote.error = false;
+            remote.displayCycle = 0;
+            stopPlaying();
+            elements.engineInfo.textContent = engineMode === 'csharp'
+                ? 'C# engine - developments served by /api/simulate'
+                : 'in-browser JS engine';
+            if (engineMode === 'csharp') {
+                refreshRemoteDevelopment();
+            } else {
                 render();
             }
         });
@@ -186,7 +348,7 @@
         /*
          * Sample genomes live in ../samples/ (one JSON file per genome,
          * listed in samples/manifest.json). They are fetched live when the
-         * viewer is served over HTTP; web/js/samples.js is a generated
+         * viewer is served over HTTP; viewer/js/samples.js is a generated
          * embedded fallback used when fetch() is unavailable (file://).
          */
         function fetchSamples() {
@@ -238,7 +400,7 @@
 
         fetchSamples()
             .catch(function () {
-                /* keep the embedded fallback shipped in web/js/samples.js */
+                /* keep the embedded fallback shipped in viewer/js/samples.js */
             })
             .then(populateSampleSelect);
 
@@ -359,8 +521,9 @@
 
         updateGenomeInfo();
         render();
+        detectServerEngine();
         (function frame() {
-            viewer.render(simState.cells, targetPoints, genome.cellSpacing * 0.45);
+            viewer.render(currentCells(), targetPoints, genome.cellSpacing * 0.45);
             requestAnimationFrame(frame);
         })();
     });

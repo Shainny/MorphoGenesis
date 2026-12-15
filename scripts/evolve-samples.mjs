@@ -10,11 +10,11 @@ import { dirname, join } from 'path';
 
 const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-require(join(root, 'web/js/morpho.js'));
-require(join(root, 'web/js/genome.js'));
-require(join(root, 'web/js/simulation.js'));
-require(join(root, 'web/js/fitness.js'));
-require(join(root, 'web/js/ga.js'));
+require(join(root, 'engine/js/morpho.js'));
+require(join(root, 'engine/js/genome.js'));
+require(join(root, 'engine/js/simulation.js'));
+require(join(root, 'engine/js/fitness.js'));
+require(join(root, 'engine/js/ga.js'));
 
 const Morpho = globalThis.Morpho;
 
