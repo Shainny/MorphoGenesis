@@ -73,7 +73,7 @@ public static class Fitness
 
     public static double Evaluate(
         SimulationResult development,
-        Genome genome,
+        Genome? genome,
         IReadOnlyList<Vec3> targetPoints,
         double blockedDivisionPenalty,
         double unexpressedGenePenalty,
