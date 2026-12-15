@@ -19,10 +19,34 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Build
-        run: dotnet build Morphogenesis.sln --configuration Release
+        run: |
+          set -o pipefail
+          dotnet build Morphogenesis.sln --configuration Release 2>&1 | tee build.log
 
       - name: Test
         run: dotnet test Morphogenesis.sln --configuration Release --no-build --verbosity normal
+
+      - name: Report new compiler warnings
+        if: always()
+        run: |
+          grep -oE "warning [A-Z]+[0-9]+" build.log | sort -u > current-warnings.txt || true
+          grep -vE '^\s*(#|$)' warnings-baseline.txt | sort -u > accepted-warnings.txt || true
+          comm -13 accepted-warnings.txt current-warnings.txt > new-warnings.txt
+          if [ -s new-warnings.txt ]; then
+            {
+              echo "### New compiler warnings (not in warnings-baseline.txt)"
+              echo
+              while read -r code; do echo "- $code"; done < new-warnings.txt
+              echo
+              echo "Warnings do not block the PR; they are a quality indicator."
+              echo "Warnings already accepted in earlier PRs belong in warnings-baseline.txt."
+            } >> "$GITHUB_STEP_SUMMARY"
+            while read -r code; do
+              echo "::warning::New compiler warning $code (not in warnings-baseline.txt) - non-blocking quality indicator"
+            done < new-warnings.txt
+          else
+            echo "No new compiler warnings." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   web-engine:
     name: Test JS engine port
