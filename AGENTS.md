@@ -31,14 +31,21 @@ evolves genomes whose development approximates a target shape.
    brackets, e.g. `[Mistral]`, exactly like commit messages.
 4. **Rebase-based integration.** Branches must be rebased on the latest
    `main` before a PR is accepted; GitHub's automatic merge does not apply.
-   Branches land on `main` through rebase and fast-forward only - no merge
-   commits, no squash. Stacked PRs must be rebased onto `main` once their
-   base PR has landed.
-5. **No new warnings.** A pull request must not introduce new compiler
-   warnings. Warnings already accepted in earlier PRs are listed in
-   `warnings-baseline.txt` (one warning code per line) and are tolerated.
-   CI annotates every new warning on the run: warnings do not block a PR,
-   they are an indicator of quality degradation.
+   Branches land on `main` through rebase-based integration only -
+   fast-forward, or a rebase followed by a squash fast-forward (as GitLab
+   offers) - so the history stays linear: no merge commits. Note that
+   GitHub does not surface a "branch is out-of-date with main" or "cannot
+   auto-rebase" flag like GitLab does; rebase manually before requesting
+   review. Stacked PRs must be rebased onto `main` once their base PR has
+   landed.
+5. **No new warnings.** A pull request must not introduce new compiler or
+   runtime warnings. Accepted warnings are listed per language in
+   `warnings-baseline/` (`csharp.txt`, `javascript.txt`); each entry pins
+   the warning code to its location (`CODE path/file.cs(line)` for C#,
+   `TYPE` for Node runtime warnings, which carry no location), so a warning
+   accepted in one place is not silently accepted everywhere. CI annotates
+   every warning missing from the baseline on the run: warnings do not
+   block a PR, they are an indicator of quality degradation.
 
 This AGENTS.md is the
 authoritative in-repository copy and must be kept in sync.

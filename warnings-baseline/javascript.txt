@@ -1,0 +1,4 @@
+# Accepted Node runtime warnings, one per line: TYPE - or [DEPxxxx] TYPE for
+# deprecations (Node warnings carry no file/line location). CI reports warnings
+# missing from this list as new; they do not block a PR, they are a quality
+# indicator. Keep this list short: only warnings already accepted in earlier PRs.
