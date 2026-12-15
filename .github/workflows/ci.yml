@@ -26,26 +26,32 @@ jobs:
       - name: Test
         run: dotnet test Morphogenesis.sln --configuration Release --no-build --verbosity normal
 
-      - name: Report new compiler warnings
+      - name: Report new C# warnings
         if: always()
         run: |
-          grep -oE "warning [A-Z]+[0-9]+" build.log | awk '{print $2}' | sort -u > current-warnings.txt || true
-          grep -vE '^\s*(#|$)' warnings-baseline.txt | sort -u > accepted-warnings.txt || true
+          grep -oE "[A-Za-z0-9_/.-]+\.cs\([0-9]+,[0-9]+\): warning [A-Z]+[0-9]+" build.log \
+            | sed -E "s#^$PWD/##; s/^(.*)\(([0-9]+),[0-9]+\): warning ([A-Z]+[0-9]+)/\3 \1(\2)/" \
+            > current-warnings.txt || true
+          grep -E ": warning [A-Z]+[0-9]+:" build.log | grep -vE "\([0-9]+,[0-9]+\): warning" \
+            | grep -oE "warning [A-Z]+[0-9]+" | awk '{print $2" <no location>"}' \
+            >> current-warnings.txt || true
+          sort -u current-warnings.txt -o current-warnings.txt
+          grep -vE '^\s*(#|$)' warnings-baseline/csharp.txt | sort -u > accepted-warnings.txt || true
           comm -13 accepted-warnings.txt current-warnings.txt > new-warnings.txt
           if [ -s new-warnings.txt ]; then
             {
-              echo "### New compiler warnings (not in warnings-baseline.txt)"
+              echo "### New C# warnings (not in warnings-baseline/csharp.txt)"
               echo
-              while read -r code; do echo "- $code"; done < new-warnings.txt
+              while read -r entry; do echo "- $entry"; done < new-warnings.txt
               echo
               echo "Warnings do not block the PR; they are a quality indicator."
-              echo "Warnings already accepted in earlier PRs belong in warnings-baseline.txt."
+              echo "Warnings already accepted in earlier PRs belong in warnings-baseline/csharp.txt (code + file + line)."
             } >> "$GITHUB_STEP_SUMMARY"
-            while read -r code; do
-              echo "::warning::New compiler warning $code (not in warnings-baseline.txt) - non-blocking quality indicator"
+            while read -r entry; do
+              echo "::warning::New C# warning: $entry (not in warnings-baseline/csharp.txt) - non-blocking quality indicator"
             done < new-warnings.txt
           else
-            echo "No new compiler warnings." >> "$GITHUB_STEP_SUMMARY"
+            echo "No new C# warnings." >> "$GITHUB_STEP_SUMMARY"
           fi
 
   web-engine:
@@ -60,4 +66,30 @@ jobs:
           node-version: 20
 
       - name: Run engine tests
-        run: node web/tests/engine.test.mjs
+        run: |
+          node web/tests/engine.test.mjs 2> node-warnings.log
+
+      - name: Report new JS warnings
+        if: always()
+        run: |
+          grep -oE "\(node:[0-9]+\)( \[DEP[0-9]+\])? [A-Za-z]+" node-warnings.log \
+            | sed -E 's/^\(node:[0-9]+\) ?//' \
+            > current-warnings.txt || true
+          sort -u current-warnings.txt -o current-warnings.txt
+          grep -vE '^\s*(#|$)' warnings-baseline/javascript.txt | sort -u > accepted-warnings.txt || true
+          comm -13 accepted-warnings.txt current-warnings.txt > new-warnings.txt
+          if [ -s new-warnings.txt ]; then
+            {
+              echo "### New JS runtime warnings (not in warnings-baseline/javascript.txt)"
+              echo
+              while read -r entry; do echo "- $entry"; done < new-warnings.txt
+              echo
+              echo "Warnings do not block the PR; they are a quality indicator."
+              echo "Warnings already accepted in earlier PRs belong in warnings-baseline/javascript.txt."
+            } >> "$GITHUB_STEP_SUMMARY"
+            while read -r entry; do
+              echo "::warning::New JS runtime warning: $entry (not in warnings-baseline/javascript.txt) - non-blocking quality indicator"
+            done < new-warnings.txt
+          else
+            echo "No new JS runtime warnings." >> "$GITHUB_STEP_SUMMARY"
+          fi
