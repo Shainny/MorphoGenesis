@@ -1,0 +1,18 @@
+<Project>
+
+  <!--
+    Shared build configuration for every C# project in the repository.
+    Directory.Build.props is imported automatically by the .NET SDK before
+    each .csproj, so the settings below are inherited by all projects.
+    Add properties here only when every project needs them; keep
+    project-specific settings in the corresponding .csproj.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+</Project>

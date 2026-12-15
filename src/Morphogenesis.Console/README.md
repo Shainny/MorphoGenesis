@@ -1,6 +1,6 @@
 # Morphogenesis.Console
 
-Command line interface over `Morphogenesis.Core` (.NET 8, no dependencies
+Command line interface over `Morphogenesis.Core` (.NET 10, no dependencies
 beyond the Core project).
 
 ## Commands

@@ -88,6 +88,9 @@ This AGENTS.md is the authoritative in-repository copy and must be kept in sync.
   whitespace.
 - Keep `Morphogenesis.Core` free of I/O and UI concerns.
 - Keep the web folder dependency-free and build-free.
+- Keep shared C# build settings in `Directory.Build.props` (target framework,
+  nullable, language version); add properties to a `.csproj` only when that
+  project differs from the shared configuration.
 
 ## Do not
 
