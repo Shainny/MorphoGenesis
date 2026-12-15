@@ -15,13 +15,12 @@ approaches a target shape (sphere, box, cylinder).
 
 | Module | Purpose |
 |---|---|
-| `src/Morphogenesis.Core` | C# engine: genome, cells, simulation, target shapes, fitness, genetic algorithm, JSON import/export |
-| `src/Morphogenesis.Console` | .NET CLI: `simulate` (develop a genome) and `evolve` (search a genome for a target shape) |
-| `src/Morphogenesis.Tests` | xUnit suite for the C# engine |
-| `web/` | Zero-build web viewer (HTML/JS): same engine ported to JavaScript, 3D canvas rendering, interactive GA in the browser |
+| `engine/csharp/` | C# engine solution: `Morphogenesis.Core` (genome, cells, simulation, target shapes, fitness, genetic algorithm, JSON import/export), `Morphogenesis.Console` (CLI: `simulate`, `evolve`, `serve`), `Morphogenesis.Tests` (xUnit) | `engine/csharp/Morphogenesis.sln` |
+| `engine/js/` | Faithful JS port of the engine (browser + Node, no dependencies) | `engine/js/README.md`, `engine/js/AGENTS.md` |
+| `viewer/` | Zero-build browser viewer (HTML/JS): 3D canvas rendering, interactive GA, engine selector | `viewer/README.md`, `viewer/AGENTS.md` |
 | `samples/` | Example genomes, one human-readable JSON file per genome (`manifest.json` lists them) |
 | `scripts/evolve-samples.mjs` | Regenerates the evolved example genomes in `samples/` |
-| `scripts/generate-samples.mjs` | Regenerates the `web/js/samples.js` embedded fallback from `samples/` |
+| `scripts/generate-samples.mjs` | Regenerates the `viewer/js/samples.js` embedded fallback from `samples/` |
 | `scripts/render-gif.mjs` | Renders `docs/star-growth.gif` (viewer-style growth animation embedded in this README) |
 
 ## The genome format (human readable JSON)
@@ -112,14 +111,18 @@ seed-reproducible.
 ### C# engine (.NET 10)
 
 ```bash
-dotnet build Morphogenesis.sln
-dotnet test  Morphogenesis.sln
+dotnet build engine/csharp/Morphogenesis.sln
+dotnet test  engine/csharp/Morphogenesis.sln
 
 # Develop a genome and export the cells
-dotnet run --project src/Morphogenesis.Console -- simulate --genome samples/sphere-evolved.json --cycles 40 --out cells.json
+dotnet run --project engine/csharp/Morphogenesis.Console -- simulate --genome samples/sphere-evolved.json --cycles 40 --out cells.json
 
 # Evolve toward a target shape
-dotnet run --project src/Morphogenesis.Console -- evolve --target sphere --size 3 --population 80 --generations 150 --out best-genome.json
+dotnet run --project engine/csharp/Morphogenesis.Console -- evolve --target sphere --size 3 --population 80 --generations 150 --out best-genome.json
+
+# Serve the viewer on localhost with the C# engine as its backend
+# (then open http://localhost:8080/ and pick "C# (server)" in the viewer)
+dotnet run --project engine/csharp/Morphogenesis.Console -- serve --port 8080
 ```
 
 ### Web viewer (no build required)
@@ -131,7 +134,7 @@ the viewer: rainbow colors encode the birth cycle (red = first cells,
 violet = last ones), lightness encodes depth. Regenerate the animation with
 `node scripts/render-gif.mjs`.*
 
-Open `web/index.html` in a browser (works on Android too, directly from
+Open `viewer/index.html` in a browser (works on Android too, directly from
 `file://`). It provides:
 
 - cycle-by-cycle development animation (play, step, reset);
@@ -139,9 +142,12 @@ Open `web/index.html` in a browser (works on Android too, directly from
 - target shape display (sphere / box / cylinder) with live fitness;
 - genome import/export as JSON;
 - the genetic algorithm running in the browser, with a fitness chart, and a
-  button to reuse the best genome.
+  button to reuse the best genome;
+- an engine selector: run the developments either with the in-browser JS
+  engine or with the C# engine when the viewer is served by
+  `Morphogenesis.Console serve` (see above).
 
-JS engine tests: `node web/tests/engine.test.mjs`.
+JS engine tests: `node engine/js/tests/engine.test.mjs`.
 
 ## CI
 

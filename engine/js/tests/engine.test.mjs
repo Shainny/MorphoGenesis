@@ -1,16 +1,16 @@
 /*
  * Engine tests for the JS port, runnable with plain Node:
- *   node web/tests/engine.test.mjs
+ *   node engine/js/tests/engine.test.mjs
  * They mirror the xUnit suite of Morphogenesis.Tests (C#).
  */
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
-require('../js/morpho.js');
-require('../js/genome.js');
-require('../js/simulation.js');
-require('../js/fitness.js');
-require('../js/ga.js');
+require('../morpho.js');
+require('../genome.js');
+require('../simulation.js');
+require('../fitness.js');
+require('../ga.js');
 
 const Morpho = globalThis.Morpho;
 const Vec3 = Morpho.Vec3;

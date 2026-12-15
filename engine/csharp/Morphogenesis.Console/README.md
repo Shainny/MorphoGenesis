@@ -7,13 +7,17 @@ beyond the Core project).
 
 ```bash
 # Develop a genome JSON file into a cell cluster, export the cluster
-dotnet run --project src/Morphogenesis.Console -- simulate \
+dotnet run --project engine/csharp/Morphogenesis.Console -- simulate \
     --genome samples/sphere-evolved.json --cycles 40 --out cells.json
 
 # Search a genome matching a target shape with the genetic algorithm
-dotnet run --project src/Morphogenesis.Console -- evolve \
+dotnet run --project engine/csharp/Morphogenesis.Console -- evolve \
     --target sphere --size 3 --population 80 --generations 150 \
     --genes 24 --seed 1234 --out best-genome.json
+
+# Serve the viewer on localhost with the C# engine as its backend
+dotnet run --project engine/csharp/Morphogenesis.Console -- serve \
+    --port 8080
 ```
 
 - `simulate` options: `--genome` (required), `--cycles`, `--max-cells`,
@@ -27,6 +31,12 @@ dotnet run --project src/Morphogenesis.Console -- evolve \
   never stop on their own, default 1.0; 0 disables any penalty), `--seed`,
   `--out`. Writes the best genome (same JSON format as the viewer) and
   prints the fitness curve every 10 generations.
+- `serve` options: `--port` (default 8080), `--root` (viewer directory,
+  default `viewer`), `--assets` (root for the whitelisted `engine/`,
+  `samples/` and `docs/` static prefixes, default: parent of the viewer
+  root). Binds to `127.0.0.1` only and serves `GET /` plus the engine API
+  (`GET /api/engine-info`, `POST /api/simulate`), so the viewer can drive
+  the C# engine (pick "C# (server)" in the viewer's engine selector).
 
 ## Rules to respect
 

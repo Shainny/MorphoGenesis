@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Morphogenesis.Core\Morphogenesis.Core.csproj" />
+    <ProjectReference Include="..\Morphogenesis.Console\Morphogenesis.Console.csproj" />
   </ItemGroup>
 
 </Project>

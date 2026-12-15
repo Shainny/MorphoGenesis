@@ -9,13 +9,12 @@ evolves genomes whose development approximates a target shape.
 
 | Path | What lives there | Docs |
 |---|---|---|
-| `src/Morphogenesis.Core` | C# engine: genome, simulation, targets, fitness, GA, JSON I/O | `README.md`, `AGENTS.md` in the folder |
-| `src/Morphogenesis.Console` | .NET CLI (`simulate`, `evolve`) | same pattern |
-| `src/Morphogenesis.Tests` | xUnit suite for the C# engine | same pattern |
-| `web/` | Zero-build browser viewer + faithful JS port of the engine | `web/README.md`, `web/AGENTS.md` |
+| `engine/csharp/` | C# solution: `Morphogenesis.Core`, `Morphogenesis.Console` (`simulate`, `evolve`, `serve`), `Morphogenesis.Tests` | `README.md`, `AGENTS.md` in each folder |
+| `engine/js/` | Faithful JS port of the engine (browser + Node) | `engine/js/README.md`, `engine/js/AGENTS.md` |
+| `viewer/` | Zero-build browser viewer (engine selector, 3D canvas, interactive GA) | `viewer/README.md`, `viewer/AGENTS.md` |
 | `samples/` | Example genomes, one human-readable JSON file per genome (`manifest.json` lists them) | - |
 | `scripts/evolve-samples.mjs` | Regenerates the evolved genomes in `samples/` | - |
-| `scripts/generate-samples.mjs` | Regenerates the `web/js/samples.js` embedded fallback from `samples/` | - |
+| `scripts/generate-samples.mjs` | Regenerates the `viewer/js/samples.js` embedded fallback from `samples/` | - |
 | `scripts/render-gif.mjs` | Renders `docs/star-growth.gif` (viewer-style growth animation embedded in the README) | - |
 
 ## Project rules (binding for every agent, human or AI)
@@ -47,10 +46,10 @@ This AGENTS.md is the authoritative in-repository copy and must be kept in sync.
 
 ## Key invariants
 
-1. **Two engines, one format.** `src/Morphogenesis.Core` (C#) and `web/js`
+1. **Two engines, one format.** `engine/csharp/Morphogenesis.Core` (C#) and `engine/js`
    (JS) implement the same division semantics and the same
    `morphogenesis.genome` JSON schema (version 1). Change them together and
-   update both test suites (`dotnet test`, `node web/tests/engine.test.mjs`).
+   update both test suites (`dotnet test`, `node engine/js/tests/engine.test.mjs`).
 2. **Determinism.** Simulations are pure and deterministic. Only the GA uses
    a seeded RNG. Same seed + same genome => same result, per engine.
 3. **Safety bounds.** Every run must respect `MaxCycles` / `MaxCells` and
@@ -76,9 +75,11 @@ This AGENTS.md is the authoritative in-repository copy and must be kept in sync.
 
 ## Build / test commands
 
-- C#: `dotnet build Morphogenesis.sln && dotnet test Morphogenesis.sln`
-- JS engine: `node web/tests/engine.test.mjs`
-- Web viewer: open `web/index.html` (no build, works from `file://`).
+- C#: `dotnet build engine/csharp/Morphogenesis.sln && dotnet test engine/csharp/Morphogenesis.sln`
+- JS engine: `node engine/js/tests/engine.test.mjs`
+- Web viewer: open `viewer/index.html` (no build, works from `file://`), or
+  serve it with the C# engine: `dotnet run --project
+  engine/csharp/Morphogenesis.Console -- serve`.
 - CI: GitHub Actions runs both suites on every push/PR
   (`.github/workflows/ci.yml`).
 
@@ -87,7 +88,8 @@ This AGENTS.md is the authoritative in-repository copy and must be kept in sync.
 - Keep code Allman-braced, identifiers and comments in English, no trailing
   whitespace.
 - Keep `Morphogenesis.Core` free of I/O and UI concerns.
-- Keep the web folder dependency-free and build-free.
+- Keep `viewer/` and `engine/js/` dependency-free and build-free; the
+  console `serve` command binds to localhost only.
 - Keep shared C# build settings in `Directory.Build.props` (target framework,
   nullable, language version); add properties to a `.csproj` only when that
   project differs from the shared configuration.
@@ -97,15 +99,15 @@ This AGENTS.md is the authoritative in-repository copy and must be kept in sync.
 - Do not create new repositories or push without being asked.
 - Do not regenerate the evolved genomes in `samples/*.json` with different
   GA options without noting it in the commit message.
-- Do not edit `web/js/samples.js` by hand; it is generated from
+- Do not edit `viewer/js/samples.js` by hand; it is generated from
   `samples/*.json` by `scripts/generate-samples.mjs`.
 - Do not add dependencies to any project without a strong reason; the C#
   side uses only the BCL.
 
 ## Known state
 
-- CI is green: the C# solution builds and passes the xUnit suite (18/18) and
-  the JS port passes its Node suite (16/16) on GitHub Actions
-  (`.github/workflows/ci.yml`).
+- CI is green: the C# solution builds and passes the xUnit suite (24/24,
+  including 6 server tests) and the JS port passes its Node suite (16/16) on
+  GitHub Actions (`.github/workflows/ci.yml`).
 - The C# build is warning-free and the JS runtime emits no warnings: both
   baselines in `warnings-baseline/` are empty.

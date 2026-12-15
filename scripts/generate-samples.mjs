@@ -1,5 +1,5 @@
 /*
- * Regenerates web/js/samples.js from the JSON files in samples/:
+ * Regenerates viewer/js/samples.js from the JSON files in samples/:
  *   node scripts/generate-samples.mjs
  *
  * samples/*.json (listed in samples/manifest.json) are the single source of
@@ -41,5 +41,5 @@ ${sampleEntries}
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 `;
 
-writeFileSync(join(root, 'web/js/samples.js'), content);
-console.log(`Wrote web/js/samples.js with ${entries.length} samples.`);
+writeFileSync(join(root, 'viewer/js/samples.js'), content);
+console.log(`Wrote viewer/js/samples.js with ${entries.length} samples.`);

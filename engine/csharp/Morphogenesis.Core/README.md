@@ -44,7 +44,7 @@ external dependencies).
 - Keep the simulation deterministic: no wall-clock time, no unseeded RNG
   inside `Simulation`.
 - Any change to the division semantics or to the JSON schema MUST be applied
-  to both engines: this C# module and the JS port in `web/js/`
+  to both engines: this C# module and the JS port in `engine/js/`
   (`simulation.js`, `genome.js`). The web viewer is a faithful port; a drift
   between engines breaks genome exchange.
 - Keep the JSON format `morphogenesis.genome` version 1 backward compatible;
@@ -54,5 +54,5 @@ external dependencies).
 ## See also
 
 - Root `README.md` for the exact cycle rules and JSON schema.
-- `src/Morphogenesis.Tests` for executable specifications.
+- `engine/csharp/Morphogenesis.Tests` for executable specifications.
 - `AGENTS.md` at the repository root.
