@@ -34,9 +34,16 @@ dotnet run --project engine/csharp/Morphogenesis.Console -- serve \
 - `serve` options: `--port` (default 8080), `--root` (viewer directory,
   default `viewer`), `--assets` (root for the whitelisted `engine/`,
   `samples/` and `docs/` static prefixes, default: parent of the viewer
-  root). Binds to `127.0.0.1` only and serves `GET /` plus the engine API
-  (`GET /api/engine-info`, `POST /api/simulate`), so the viewer can drive
-  the C# engine (pick "C# (server)" in the viewer's engine selector).
+  root). Binds to `127.0.0.1` only and serves `GET /` plus the engine API,
+  so the viewer can drive the C# engine (pick "C# (server)" in the
+  viewer's engine selector):
+  - `GET /api/engine-info` identifies the C# engine;
+  - `POST /api/simulate` develops a genome and returns cells, development
+    stats and fitness;
+  - `POST /api/evolution/start | /stop | /reset` commands the genetic
+    algorithm, which runs on a background thread;
+  - `GET /api/evolution/status` reports the current run (generation, best
+    fitness, fitness history and the best genome once the run is over).
 
 ## Rules to respect
 

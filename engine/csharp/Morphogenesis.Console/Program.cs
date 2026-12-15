@@ -13,6 +13,7 @@ namespace Morphogenesis.Console;
 ///   simulate  develop a genome JSON file and export the cell cluster
 ///   evolve    search a genome matching a target shape with a genetic algorithm
 ///   serve     serve the viewer on localhost with the C# engine as its API
+///             (development and evolution)
 ///
 /// Examples (run from the repository root):
 ///   dotnet run --project engine/csharp/Morphogenesis.Console -- simulate --genome samples/sphere-evolved.json --cycles 40 --out cells.json
@@ -91,7 +92,7 @@ public static class Program
         server.Start();
         System.Console.WriteLine($"Morphogenesis viewer served by the C# engine.");
         System.Console.WriteLine($"Open:       http://localhost:{server.Port}/");
-        System.Console.WriteLine($"Engine API: /api/engine-info, POST /api/simulate");
+        System.Console.WriteLine("Engine API: /api/engine-info, POST /api/simulate, /api/evolution/*");
         System.Console.WriteLine("Press Ctrl+C to stop.");
         Thread.Sleep(Timeout.Infinite);
         return 0;

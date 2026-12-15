@@ -15,6 +15,10 @@ namespace Morphogenesis.Console.Serving;
 ///   POST /api/simulate     develops a genome and returns the full cell
 ///                          cluster, the development stats and the fitness
 ///                          against the target given in the request
+///   POST /api/evolution/start | /stop | /reset
+///                          commands the background genetic algorithm
+///   GET  /api/evolution/status
+///                          snapshot of the running or last evolution
 ///
 /// Only paths under the whitelisted asset prefixes escape the viewer root,
 /// and every resolved path must stay inside its root directory.
@@ -39,6 +43,8 @@ public sealed class ApiRouter
     private readonly string _viewerRoot;
 
     private readonly string _assetsRoot;
+
+    private readonly EvolutionRunner _evolution = new();
 
     public ApiRouter(string viewerRoot, string assetsRoot)
     {
@@ -78,7 +84,138 @@ public sealed class ApiRouter
             }
             return Simulate(request.Body);
         }
+        if (request.Path == "/api/evolution/status")
+        {
+            if (request.Method != "GET")
+            {
+                return HttpResponse.Text(405, "Method not allowed.\n", "text/plain");
+            }
+            return WriteEvolutionStatus(_evolution.Snapshot());
+        }
+        if (request.Path.StartsWith("/api/evolution/", StringComparison.Ordinal))
+        {
+            if (request.Method != "POST")
+            {
+                return HttpResponse.Text(405, "Method not allowed.\n", "text/plain");
+            }
+            return HandleEvolutionCommand(request.Path, request.Body);
+        }
         return HttpResponse.Text(404, "Unknown API endpoint.\n", "text/plain");
+    }
+
+    private HttpResponse HandleEvolutionCommand(string path, byte[]? body)
+    {
+        try
+        {
+            switch (path)
+            {
+                case "/api/evolution/start":
+                    (ITargetShape target, GaOptions options) = ParseEvolutionRequest(body);
+                    _evolution.Start(target, options);
+                    break;
+                case "/api/evolution/stop":
+                    _evolution.Stop();
+                    break;
+                case "/api/evolution/reset":
+                    _evolution.Reset();
+                    break;
+                default:
+                    return HttpResponse.Text(404, "Unknown API endpoint.\n", "text/plain");
+            }
+        }
+        catch (InvalidOperationException e)
+        {
+            return HttpResponse.Text(409, $"{e.Message}\n", "text/plain");
+        }
+        catch (ArgumentException e)
+        {
+            return HttpResponse.Text(400, $"Invalid evolution request: {e.Message}\n", "text/plain");
+        }
+        return WriteEvolutionStatus(_evolution.Snapshot());
+    }
+
+    private static (ITargetShape Target, GaOptions Options) ParseEvolutionRequest(byte[]? body)
+    {
+        if (body == null || body.Length == 0)
+        {
+            throw new ArgumentException("Missing JSON body.");
+        }
+        JsonElement root;
+        try
+        {
+            root = JsonDocument.Parse(Encoding.UTF8.GetString(body)).RootElement;
+        }
+        catch (JsonException e)
+        {
+            throw new ArgumentException($"Malformed JSON: {e.Message}");
+        }
+        if (!root.TryGetProperty("target", out JsonElement targetElement)
+            || targetElement.ValueKind != JsonValueKind.Object)
+        {
+            throw new ArgumentException("Missing 'target' property.");
+        }
+        string shape = targetElement.TryGetProperty("shape", out JsonElement shapeElement)
+            ? shapeElement.GetString() ?? "sphere"
+            : "sphere";
+        double size = GetDouble(targetElement, "size", 3.0);
+        GaOptions options = new GaOptions();
+        options.PopulationSize = GetInt(root, "populationSize", options.PopulationSize);
+        options.Generations = GetInt(root, "generations", options.Generations);
+        options.GenomeLength = GetInt(root, "genomeLength", options.GenomeLength);
+        options.MaxCycles = GetInt(root, "maxCycles", options.MaxCycles);
+        options.MaxCells = GetInt(root, "maxCells", options.MaxCells);
+        options.TargetPoints = GetInt(targetElement, "points", options.TargetPoints);
+        options.BlockedDivisionPenalty = GetDouble(root, "blockedDivisionPenalty", options.BlockedDivisionPenalty);
+        options.Seed = GetInt(root, "seed", options.Seed);
+        return (TargetShapes.FromName(shape, size), options);
+    }
+
+    private static string WriteEvolutionStatus(EvolutionSnapshot snapshot)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("status", snapshot.Status);
+            writer.WriteNumber("generation", snapshot.Generation);
+            writer.WriteNumber("totalGenerations", snapshot.TotalGenerations);
+            writer.WritePropertyName("bestFitness");
+            if (snapshot.BestFitness.HasValue)
+            {
+                writer.WriteNumberValue(snapshot.BestFitness.Value);
+            }
+            else
+            {
+                writer.WriteNullValue();
+            }
+            writer.WritePropertyName("history");
+            writer.WriteStartArray();
+            foreach (double fitness in snapshot.History)
+            {
+                writer.WriteNumberValue(fitness);
+            }
+            writer.WriteEndArray();
+            writer.WritePropertyName("bestGenome");
+            if (snapshot.Result != null)
+            {
+                writer.WriteRawValue(GenomeJson.Serialize(snapshot.Result.BestGenome));
+            }
+            else
+            {
+                writer.WriteNullValue();
+            }
+            writer.WritePropertyName("error");
+            if (snapshot.Error != null)
+            {
+                writer.WriteStringValue(snapshot.Error);
+            }
+            else
+            {
+                writer.WriteNullValue();
+            }
+            writer.WriteEndObject();
+        }
+        return Encoding.UTF8.GetString(stream.ToArray());
     }
 
     private HttpResponse Simulate(byte[]? body)

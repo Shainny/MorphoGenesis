@@ -143,9 +143,11 @@ Open `viewer/index.html` in a browser (works on Android too, directly from
 - genome import/export as JSON;
 - the genetic algorithm running in the browser, with a fitness chart, and a
   button to reuse the best genome;
-- an engine selector: run the developments either with the in-browser JS
-  engine or with the C# engine when the viewer is served by
-  `Morphogenesis.Console serve` (see above).
+- an engine selector: run both the developments and the evolution either
+  with the in-browser JS engine or with the C# engine when the viewer is
+  served by `Morphogenesis.Console serve` (see above) - with the C# engine
+  the evolution runs on the server (`/api/evolution/start`, `/stop`,
+  `/reset` and `GET /api/evolution/status`) and benefits from its speed.
 
 JS engine tests: `node engine/js/tests/engine.test.mjs`.
 
