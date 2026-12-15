@@ -17,7 +17,13 @@
         var evolveTimer = null;
         var runner = null;
         var engineMode = 'js';
-        var remote = { development: null, displayCycle: 0, token: 0, error: false };
+        var remote = {
+            development: null,
+            displayCycle: 0,
+            token: 0,
+            error: false,
+            evolution: { pollTimer: null, best: null }
+        };
 
         var canvas = document.getElementById('viewport');
         var viewer = new Morpho.Viewer3D(canvas);
@@ -316,13 +322,24 @@
             }
         });
         elements.engineSelect.addEventListener('change', function () {
+            var previousMode = engineMode;
             engineMode = elements.engineSelect.value;
             remote.development = null;
             remote.error = false;
             remote.displayCycle = 0;
             stopPlaying();
+            if (previousMode === 'csharp' && engineMode !== 'csharp') {
+                stopRemotePolling();
+                remote.evolution.best = null;
+                fetch('/api/evolution/stop', { method: 'POST' });
+                elements.evolveRun.disabled = false;
+                elements.evolveStop.disabled = true;
+                elements.useBest.disabled = !runner;
+                elements.evolveProgress.textContent = 'ready';
+                elements.evolveBest.textContent = '-';
+            }
             elements.engineInfo.textContent = engineMode === 'csharp'
-                ? 'C# engine - developments served by /api/simulate'
+                ? 'C# engine - development and evolution served by the server API'
                 : 'in-browser JS engine';
             if (engineMode === 'csharp') {
                 refreshRemoteDevelopment();
@@ -436,14 +453,13 @@
             URL.revokeObjectURL(link.href);
         });
 
-        function drawChart() {
-            if (!runner || runner.history.length < 2) {
+        function drawChart(history) {
+            if (!history || history.length < 2) {
                 return;
             }
             var ctx = chart.getContext('2d');
             ctx.fillStyle = '#161a22';
             ctx.fillRect(0, 0, chart.width, chart.height);
-            var history = runner.history;
             var min = Math.min.apply(null, history);
             var max = Math.max.apply(null, history);
             var span = Math.max(max - min, 1e-9);
@@ -474,10 +490,102 @@
             elements.evolveStop.disabled = true;
         }
 
+        /*
+         * Remote evolution: the server runs its genetic algorithm on a
+         * background thread; the viewer sends start/stop commands and polls
+         * /api/evolution/status for per-generation progress.
+         */
+        function startRemoteEvolution() {
+            stopEvolution();
+            stopPlaying();
+            var body = {
+                target: {
+                    shape: elements.targetShape.value,
+                    size: parseFloat(elements.targetSize.value),
+                    points: 120
+                },
+                populationSize: parseInt(elements.evolvePopulation.value, 10) || 80,
+                generations: parseInt(elements.evolveGenerations.value, 10) || 120,
+                genomeLength: parseInt(elements.evolveGenes.value, 10) || 24,
+                seed: parseInt(elements.evolveSeed.value, 10) || 1234,
+                blockedDivisionPenalty: parsePenaltyInput()
+            };
+            fetch('/api/evolution/start', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            })
+                .then(function (response) {
+                    if (!response.ok) {
+                        return response.text().then(function (text) {
+                            throw new Error(text);
+                        });
+                    }
+                    elements.evolveRun.disabled = true;
+                    elements.evolveStop.disabled = false;
+                    elements.useBest.disabled = true;
+                    remote.evolution.best = null;
+                    elements.evolveProgress.textContent = 'generation 0 / ' + body.generations;
+                    elements.evolveBest.textContent = '-';
+                    startRemotePolling();
+                })
+                .catch(function (error) {
+                    alert('Evolution start failed: ' + error.message);
+                });
+        }
+
+        function startRemotePolling() {
+            stopRemotePolling();
+            remote.evolution.pollTimer = setInterval(function () {
+                fetch('/api/evolution/status')
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error('HTTP ' + response.status);
+                        }
+                        return response.json();
+                    })
+                    .then(renderRemoteEvolution)
+                    .catch(function () {
+                        stopRemotePolling();
+                        elements.evolveRun.disabled = false;
+                        elements.evolveStop.disabled = true;
+                    });
+            }, 150);
+        }
+
+        function stopRemotePolling() {
+            if (remote.evolution.pollTimer !== null) {
+                clearInterval(remote.evolution.pollTimer);
+                remote.evolution.pollTimer = null;
+            }
+        }
+
+        function renderRemoteEvolution(status) {
+            elements.evolveProgress.textContent =
+                'generation ' + status.generation + ' / ' + status.totalGenerations;
+            elements.evolveBest.textContent = status.bestFitness == null
+                ? '-'
+                : Number(status.bestFitness).toFixed(4);
+            drawChart(status.history);
+            if (status.status !== 'running') {
+                stopRemotePolling();
+                elements.evolveRun.disabled = false;
+                elements.evolveStop.disabled = true;
+                if (status.bestGenome) {
+                    remote.evolution.best = status.bestGenome;
+                    elements.useBest.disabled = false;
+                }
+            }
+        }
+
         elements.evolveRun.addEventListener('click', function () {
             var target = currentTarget();
             if (!target) {
                 alert('Pick a target shape first (check the "Show target" box).');
+                return;
+            }
+            if (engineMode === 'csharp') {
+                startRemoteEvolution();
                 return;
             }
             stopEvolution();
@@ -503,16 +611,29 @@
                 elements.evolveProgress.textContent =
                     'generation ' + runner.generation() + ' / ' + runner.totalGenerations();
                 elements.evolveBest.textContent = runner.best().fitness.toFixed(4);
-                drawChart();
+                drawChart(runner.history);
                 if (runner.done()) {
                     stopEvolution();
                 }
             }, 30);
         });
 
-        elements.evolveStop.addEventListener('click', stopEvolution);
+        elements.evolveStop.addEventListener('click', function () {
+            if (engineMode === 'csharp') {
+                elements.evolveStop.disabled = true;
+                fetch('/api/evolution/stop', { method: 'POST' });
+                return;
+            }
+            stopEvolution();
+        });
 
         elements.useBest.addEventListener('click', function () {
+            if (engineMode === 'csharp') {
+                if (remote.evolution.best) {
+                    loadGenomeObject(remote.evolution.best);
+                }
+                return;
+            }
             if (!runner) {
                 return;
             }

@@ -18,14 +18,18 @@ Web viewer for the Morphogenesis engines with **no build step**: open
 ## How it works
 
 - The page loads the JS engine from `../engine/js/` with plain script tags.
-- **Engine selection**: the Development section can be driven either by the
-  in-browser JS engine or by the C# engine. When the page is served by the
-  C# engine itself (`dotnet run --project engine/csharp/Morphogenesis.Console
-  -- serve`), the viewer detects it through `/api/engine-info` and enables
-  the "C# (server)" option; the development is then computed by
-  `POST /api/simulate` and played back cycle by cycle from the returned cell
-  birth cycles. From `file://` (or any static hosting) only the JS engine is
-  available. The Evolution tab always runs the in-browser JS GA.
+- **Engine selection**: the Development and Evolution tabs can be driven
+  either by the in-browser JS engine or by the C# engine. When the page is
+  served by the C# engine itself (`dotnet run --project
+  engine/csharp/Morphogenesis.Console -- serve`), the viewer detects it
+  through `/api/engine-info` and enables the "C# (server)" option:
+  - Development is computed by `POST /api/simulate` and played back cycle
+    by cycle from the returned cell birth cycles;
+  - Evolution sends `POST /api/evolution/start` / `/stop` and polls
+    `GET /api/evolution/status` (the server runs its GA on a background
+    thread), so the fitness chart updates generation by generation and
+    "Use best" loads the server's best genome once the run is over.
+  From `file://` (or any static hosting) only the JS engine is available.
 - Sample genomes are fetched live from `../samples/` (one JSON file per
   genome, listed in `samples/manifest.json`). When the page is opened from
   `file://` - where `fetch()` is unavailable in most browsers - the
@@ -36,11 +40,13 @@ Web viewer for the Morphogenesis engines with **no build step**: open
 - Cells are drawn as depth-sorted discs; hue encodes the birth cycle as a
   rainbow gradient (red = first cells, violet = last cells), lightness
   encodes depth.
-- Evolution runs in batches of generations through `setInterval` (2
-  generations per tick): the UI stays responsive and the fitness chart
-  updates live. "Use best" activates as soon as the first generation is
-  evaluated and loads the current best genome into the Development view,
-  even if the evolution was stopped early.
+- Evolution (JS engine) runs in batches of generations through
+  `setInterval` (2 generations per tick): the UI stays responsive and the
+  fitness chart updates live. "Use best" activates as soon as the first
+  generation is evaluated and loads the current best genome into the
+  Development view, even if the evolution was stopped early. With the C#
+  engine the same controls drive the server-side GA (see above) and "Use
+  best" becomes available once the run is stopped or finished.
 - The fitness displayed under "Development" is the score of the full
   development of the current genome against the selected target, including
   the three development penalties (collision-blocked divisions, unexpressed

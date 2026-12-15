@@ -21,6 +21,9 @@
 - Keep the C#-engine path stateless on the viewer side: one
   `POST /api/simulate` per genome/cycles/target change, playback by slicing
   the returned cells on their birth cycle.
+- Keep the remote evolution polling-driven: commands (`/api/evolution/start`,
+  `/stop`) are fire-and-forget, progress comes from polling
+  `/api/evolution/status` at a low rate (150 ms), never per frame.
 - Run the engine tests before committing changes that touch
   `../engine/js/` (`node engine/js/tests/engine.test.mjs`).
 
@@ -32,4 +35,5 @@
 - Do not implement engine semantics here; the viewer only renders results
   and delegates to `../engine/js/` or the C# API.
 - Do not block the UI: long work (GA) must stay incremental
-  (`GaRunner.step()`); remote developments are fetched once, not per frame.
+  (`GaRunner.step()` for the JS engine, polling for the C# engine); remote
+  developments are fetched once, not per frame.

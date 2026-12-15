@@ -6,7 +6,8 @@
 |---|---|
 | Entry point, command dispatch, arg parsing | `Program.cs` |
 | Local HTTP server (loopback only) | `Serving/HttpServer.cs` |
-| Viewer static files + engine API (`/api/engine-info`, `/api/simulate`) | `Serving/ApiRouter.cs` |
+| Viewer static files + engine API (`/api/engine-info`, `/api/simulate`, `/api/evolution/*`) | `Serving/ApiRouter.cs` |
+| Background genetic algorithm behind `/api/evolution/*` | `Serving/EvolutionRunner.cs` |
 
 ## Do
 
@@ -14,6 +15,8 @@
   here (the serve command only parses requests and calls the engine).
 - Keep `serve` bound to the loopback interface only; it is a local
   development tool, not a hosted web service.
+- Keep every mutable state behind `EvolutionRunner`'s lock; the GA thread
+  and the HTTP request threads must only exchange snapshots.
 - Keep command output stable (tests and docs may rely on the wording).
 - Any new CLI option should have a default value so existing commands keep
   working.

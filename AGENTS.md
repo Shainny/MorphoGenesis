@@ -106,8 +106,12 @@ This AGENTS.md is the authoritative in-repository copy and must be kept in sync.
 
 ## Known state
 
-- CI is green: the C# solution builds and passes the xUnit suite (24/24,
-  including 6 server tests) and the JS port passes its Node suite (16/16) on
-  GitHub Actions (`.github/workflows/ci.yml`).
+- CI is green: the C# solution builds and passes the xUnit suite (32/32,
+  including the API and server-side evolution tests) and the JS port passes
+  its Node suite (16/16) on GitHub Actions (`.github/workflows/ci.yml`).
+- The server-side GA (`serve` command) runs one evolution at a time on a
+  background thread; the viewer drives it with `/api/evolution/start`,
+  `/stop`, `/reset` and polls `/api/evolution/status`. There is no
+  server-to-browser push (no WebSocket/SSE).
 - The C# build is warning-free and the JS runtime emits no warnings: both
   baselines in `warnings-baseline/` are empty.
