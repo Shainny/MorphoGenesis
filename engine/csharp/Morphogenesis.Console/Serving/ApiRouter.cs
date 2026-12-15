@@ -90,7 +90,7 @@ public sealed class ApiRouter
             {
                 return HttpResponse.Text(405, "Method not allowed.\n", "text/plain");
             }
-            return WriteEvolutionStatus(_evolution.Snapshot());
+            return HttpResponse.Json(WriteEvolutionStatus(_evolution.Snapshot()));
         }
         if (request.Path.StartsWith("/api/evolution/", StringComparison.Ordinal))
         {
@@ -131,7 +131,7 @@ public sealed class ApiRouter
         {
             return HttpResponse.Text(400, $"Invalid evolution request: {e.Message}\n", "text/plain");
         }
-        return WriteEvolutionStatus(_evolution.Snapshot());
+        return HttpResponse.Json(WriteEvolutionStatus(_evolution.Snapshot()));
     }
 
     private static (ITargetShape Target, GaOptions Options) ParseEvolutionRequest(byte[]? body)
