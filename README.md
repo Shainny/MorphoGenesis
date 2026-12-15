@@ -109,7 +109,7 @@ seed-reproducible.
 
 ## Usage
 
-### C# engine (.NET 8)
+### C# engine (.NET 10)
 
 ```bash
 dotnet build Morphogenesis.sln

@@ -1,6 +1,6 @@
 # Morphogenesis.Core
 
-C# engine of the morphogenesis simulator (class library targeting .NET 8, no
+C# engine of the morphogenesis simulator (class library targeting .NET 10, no
 external dependencies).
 
 ## Where to find things
