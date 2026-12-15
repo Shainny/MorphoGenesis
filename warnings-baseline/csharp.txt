@@ -3,5 +3,3 @@
 # new; they do not block a PR, they are a quality indicator. A warning accepted
 # at one location is not accepted elsewhere. Keep this list short: only warnings
 # already accepted in earlier PRs.
-CS8600 src/Morphogenesis.Core/Simulation/OccupancyGrid.cs(34)
-CS8600 src/Morphogenesis.Core/Simulation/OccupancyGrid.cs(51)

@@ -104,3 +104,5 @@ This AGENTS.md is the authoritative in-repository copy and must be kept in sync.
 - CI is green: the C# solution builds and passes the xUnit suite (18/18) and
   the JS port passes its Node suite (16/16) on GitHub Actions
   (`.github/workflows/ci.yml`).
+- The C# build is warning-free and the JS runtime emits no warnings: both
+  baselines in `warnings-baseline/` are empty.

@@ -31,7 +31,7 @@ internal sealed class OccupancyGrid
     public void Add(Vec3 position)
     {
         (int X, int Y, int Z) key = Bucket(position);
-        if (!_buckets.TryGetValue(key, out List<Vec3> bucket))
+        if (!_buckets.TryGetValue(key, out List<Vec3>? bucket))
         {
             bucket = new List<Vec3>();
             _buckets[key] = bucket;
@@ -48,7 +48,7 @@ internal sealed class OccupancyGrid
             {
                 for (int dz = -1; dz <= 1; dz++)
                 {
-                    if (!_buckets.TryGetValue((center.X + dx, center.Y + dy, center.Z + dz), out List<Vec3> bucket))
+                    if (!_buckets.TryGetValue((center.X + dx, center.Y + dy, center.Z + dz), out List<Vec3>? bucket))
                     {
                         continue;
                     }
