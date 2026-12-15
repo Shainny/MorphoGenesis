@@ -20,22 +20,18 @@ evolves genomes whose development approximates a target shape.
 
 ## Project rules (binding for every agent, human or AI)
 
-1. **AI commit prefix.** Every AI must start its commit messages with its
-   name in brackets, e.g. `[Mistral]`, `[Claude]`, `[Codex]`.
-   Example: `[Mistral] Add collision handling to the simulation`.
-2. **Language policy.** Code, comments, documentation, README.md files and
+1. **Language policy.** Code, comments, documentation, README.md files and
    AGENTS.md files must be written in English. User-facing UI strings should
    be English too unless explicitly decided otherwise.
-3. **PR comment prefix.** Every comment an AI writes on a pull request
-   (review comments, replies, summaries) must start with its name in
-   brackets, e.g. `[Mistral]`, exactly like commit messages.
+2. **AI commit/comment prefix.** Every AI must start its commit messages, PR
+   comment or any message visible inside the git history with its name in
+   brackets, e.g. `[Mistral]`, `[Claude]`, `[Codex]`.
+   Example: `[Mistral] Add collision handling to the simulation`.
 4. **Rebase-based integration.** Branches must be rebased on the latest
    `main` before a PR is accepted; GitHub's automatic merge does not apply.
    Branches land on `main` through rebase-based integration only -
-   fast-forward, or a rebase followed by a squash fast-forward (as GitLab
-   offers) - so the history stays linear: no merge commits. Note that
-   GitHub does not surface a "branch is out-of-date with main" or "cannot
-   auto-rebase" flag like GitLab does; rebase manually before requesting
+   fast-forward, or a rebase followed by a squash fast-forward - so the 
+   history stays linear: no merge commits. Rebase manually before requesting
    review. Stacked PRs must be rebased onto `main` once their base PR has
    landed.
 5. **No new warnings.** A pull request must not introduce new compiler or
@@ -47,8 +43,7 @@ evolves genomes whose development approximates a target shape.
    every warning missing from the baseline on the run: warnings do not
    block a PR, they are an indicator of quality degradation.
 
-This AGENTS.md is the
-authoritative in-repository copy and must be kept in sync.
+This AGENTS.md is the authoritative in-repository copy and must be kept in sync.
 
 ## Key invariants
 
