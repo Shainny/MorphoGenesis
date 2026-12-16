@@ -21,6 +21,42 @@ public static class TargetShapes
 
     public static ITargetShape Cylinder(double radius, double height) => new CylinderShape(radius, height);
 
+    /// <summary>
+    /// A target defined by an explicit point cloud, typically loaded from a
+    /// morphogenesis.target v1 JSON file (human-editable, coordinates
+    /// normalized to [-1, 1] then scaled with <see cref="Scaled"/>).
+    /// </summary>
+    public static ITargetShape FromPoints(string name, IReadOnlyList<Vec3> points)
+    {
+        if (points == null)
+        {
+            throw new ArgumentNullException(nameof(points));
+        }
+        if (points.Count == 0)
+        {
+            throw new ArgumentException("A target needs at least one point.");
+        }
+        return new PointClusterShape(name, points);
+    }
+
+    /// <summary>
+    /// Rescales a target: every sampled point is multiplied by the scale.
+    /// Sample files are normalized to [-1, 1], so the simulation scale is
+    /// applied on top of them (e.g. 10 gives an organism room to grow).
+    /// </summary>
+    public static ITargetShape Scaled(ITargetShape shape, double scale)
+    {
+        if (shape == null)
+        {
+            throw new ArgumentNullException(nameof(shape));
+        }
+        if (!double.IsFinite(scale) || scale <= 0)
+        {
+            throw new ArgumentException("Scale must be a positive finite number.");
+        }
+        return new ScaledShape(shape, scale);
+    }
+
     public static ITargetShape FromName(string name, double size)
     {
         switch (name.ToLowerInvariant())
@@ -149,6 +185,50 @@ public static class TargetShapes
                 points.Add(new Vec3(Math.Cos(theta) * _radius, y, Math.Sin(theta) * _radius));
             }
             return points;
+        }
+    }
+
+    /// <summary>
+    /// A target given as an explicit point cloud (morphogenesis.target v1);
+    /// the requested sample count is ignored, the stored points are used
+    /// as-is for every evaluation.
+    /// </summary>
+    private sealed class PointClusterShape : ITargetShape
+    {
+        private readonly string _name;
+
+        private readonly List<Vec3> _points;
+
+        public PointClusterShape(string name, IReadOnlyList<Vec3> points)
+        {
+            _name = string.IsNullOrWhiteSpace(name) ? "custom" : name;
+            _points = new List<Vec3>(points);
+        }
+
+        public string Name => _name;
+
+        public List<Vec3> SamplePoints(int count) => new List<Vec3>(_points);
+    }
+
+    /// <summary>Wrapper rescaling every sampled point of another shape.</summary>
+    private sealed class ScaledShape : ITargetShape
+    {
+        private readonly ITargetShape _inner;
+
+        private readonly double _scale;
+
+        public ScaledShape(ITargetShape inner, double scale)
+        {
+            _inner = inner;
+            _scale = scale;
+        }
+
+        public string Name => _inner.Name;
+
+        public List<Vec3> SamplePoints(int count)
+        {
+            List<Vec3> points = _inner.SamplePoints(count);
+            return points.Select(point => point * _scale).ToList();
         }
     }
 }

@@ -25,7 +25,9 @@ external dependencies).
   neighborhood, collision threshold = half the cell spacing) backing the
   collision rule at constant lookup cost.
 - `Simulation/SimulationOptions.cs` - `MaxCycles`, `MaxCells` safety bounds.
-- `Evolution/TargetShapes.cs` - deterministic point-cloud samplers
+- `Evolution/TargetShapes.cs` - deterministic point-cloud samplers (sphere,
+  box, cylinder), explicit point clusters (`FromPoints`, for the normalized
+  `morphogenesis.target` v1 files) and target scaling (`Scaled`)
   (sphere / box / cylinder) behind `ITargetShape`.
 - `Evolution/Fitness.cs` - symmetric mean nearest-neighbor score (0 = perfect),
   plus three development penalties when scoring a full development

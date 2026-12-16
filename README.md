@@ -18,9 +18,10 @@ approaches a target shape (sphere, box, cylinder).
 | `engine/csharp/` | C# engine solution: `Morphogenesis.Core` (genome, cells, simulation, target shapes, fitness, genetic algorithm, JSON import/export), `Morphogenesis.Console` (CLI: `simulate`, `evolve`, `serve`), `Morphogenesis.Tests` (xUnit) | `engine/csharp/Morphogenesis.sln` |
 | `engine/js/` | Faithful JS port of the engine (browser + Node, no dependencies) | `engine/js/README.md`, `engine/js/AGENTS.md` |
 | `viewer/` | Zero-build browser viewer (HTML/JS): 3D canvas rendering, interactive GA, engine selector | `viewer/README.md`, `viewer/AGENTS.md` |
-| `samples/` | Example genomes, one human-readable JSON file per genome (`manifest.json` lists them) |
-| `scripts/evolve-samples.mjs` | Regenerates the evolved example genomes in `samples/` |
-| `scripts/generate-samples.mjs` | Regenerates the `viewer/js/samples.js` embedded fallback from `samples/` |
+| `samples/` | Example genomes (`samples/genomes/`) and target shapes (`samples/targets/`), each a human-readable JSON folder with its `manifest.json` |
+| `scripts/evolve-samples.mjs` | Regenerates the evolved example genomes in `samples/genomes/` |
+| `scripts/generate-samples.mjs` | Regenerates the `viewer/js/samples.js` embedded fallback from `samples/genomes/` |
+| `scripts/generate-targets.mjs` | Single source of the sample target shapes: generates `samples/targets/` and the `viewer/js/targets.js` fallback; also normalizes and refines (extrapolates) user-written target JSONs |
 | `scripts/render-gif.mjs` | Renders `docs/star-growth.gif` (viewer-style growth animation embedded in this README) |
 
 ## The genome format (human readable JSON)
@@ -71,9 +72,16 @@ organism.
 
 ## Fitness (comparison against a target shape)
 
-The target shape is sampled as a deterministic point cloud. The score is the
+The target shape is a deterministic point cloud. The score is the
 symmetric sum of mean nearest-neighbor distances:
 `mean(cell -> target) + mean(target -> cell)`. 0 means a perfect match.
+
+Targets can be the built-in parametric shapes (sphere, box, cylinder) or
+point clouds loaded from a `morphogenesis.target` v1 JSON file (see
+`samples/targets/` - human-editable, normalized so every coordinate stays
+in [-1, 1], stretched to the simulation space by a scale factor, 10 by
+default in the viewer). The engines rescale any target with
+`TargetShapes.Scaled` (C#) / `TargetShapes.scaled` (JS).
 
 When the fitness is computed from a full development result, three penalties
 complete the shape score (all weights are GA options, 0 disables a penalty):
@@ -115,7 +123,7 @@ dotnet build engine/csharp/Morphogenesis.sln
 dotnet test  engine/csharp/Morphogenesis.sln
 
 # Develop a genome and export the cells
-dotnet run --project engine/csharp/Morphogenesis.Console -- simulate --genome samples/sphere-evolved.json --cycles 40 --out cells.json
+dotnet run --project engine/csharp/Morphogenesis.Console -- simulate --genome samples/genomes/sphere-evolved.json --cycles 40 --out cells.json
 
 # Evolve toward a target shape
 dotnet run --project engine/csharp/Morphogenesis.Console -- evolve --target sphere --size 3 --population 80 --generations 150 --out best-genome.json
@@ -139,7 +147,9 @@ Open `viewer/index.html` in a browser (works on Android too, directly from
 
 - cycle-by-cycle development animation (play, step, reset);
 - drag to rotate, wheel or pinch to zoom;
-- target shape display (sphere / box / cylinder) with live fitness;
+- target shapes picked from `samples/targets/` or imported as JSON (human
+  editable, normalized to [-1, 1] and stretched by a configurable scale,
+  default 10), with live fitness;
 - genome import/export as JSON;
 - the genetic algorithm running in the browser, with a fitness chart, and a
   button to reuse the best genome;

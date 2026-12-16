@@ -24,6 +24,7 @@
             error: false,
             evolution: { pollTimer: null, best: null }
         };
+        var customTarget = null;
 
         var canvas = document.getElementById('viewport');
         var viewer = new Morpho.Viewer3D(canvas);
@@ -46,8 +47,9 @@
             blockedCount: document.getElementById('blocked-count'),
             expressedCount: document.getElementById('expressed-count'),
             fitnessValue: document.getElementById('fitness-value'),
-            targetShape: document.getElementById('target-shape'),
-            targetSize: document.getElementById('target-size'),
+            targetSelect: document.getElementById('target-select'),
+            targetScale: document.getElementById('target-scale'),
+            targetFile: document.getElementById('target-file'),
             targetShow: document.getElementById('target-show'),
             evolveRun: document.getElementById('evolve-run'),
             evolveStop: document.getElementById('evolve-stop'),
@@ -68,24 +70,37 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
+        /*
+         * Target shapes: the select lists the sample targets from
+         * samples/targets/ (with the generated viewer/js/targets.js as the
+         * file:// fallback); "custom" holds a user-imported target JSON.
+         * Target files are normalized to [-1, 1]; the scale input stretches
+         * them to the simulation space (default 10).
+         */
         function currentTarget() {
-            var shape = elements.targetShape.value;
-            var size = parseFloat(elements.targetSize.value);
-            if (!elements.targetShow.checked || shape === 'none' || !isFinite(size) || size <= 0) {
+            if (!elements.targetShow.checked || elements.targetSelect.value === 'none') {
                 return null;
             }
-            if (shape === 'sphere') {
-                return Morpho.TargetShapes.sphere(size);
+            if (elements.targetSelect.value === 'custom') {
+                return customTarget;
             }
-            if (shape === 'box') {
-                return Morpho.TargetShapes.box(size);
-            }
-            return Morpho.TargetShapes.cylinder(size, size);
+            var sample = Morpho.TargetSamples[elements.targetSelect.value];
+            return sample ? { name: elements.targetSelect.value, points: sample.points } : null;
+        }
+
+        function parseScaleInput() {
+            var value = parseFloat(elements.targetScale.value);
+            return isFinite(value) && value > 0 ? value : 10;
         }
 
         function currentTargetPoints() {
             var target = currentTarget();
-            return target ? target.samplePoints(350) : null;
+            if (!target) {
+                return null;
+            }
+            var shape = Morpho.TargetShapes.fromPoints(target.name, target.points);
+            var scale = parseScaleInput();
+            return scale === 1 ? shape.samplePoints() : Morpho.TargetShapes.scaled(shape, scale).samplePoints();
         }
 
         function maxCycles() {
@@ -128,9 +143,9 @@
             var target = currentTarget();
             if (target) {
                 body.target = {
-                    shape: elements.targetShape.value,
-                    size: parseFloat(elements.targetSize.value),
-                    points: 150
+                    name: target.name,
+                    points: target.points,
+                    scale: parseScaleInput()
                 };
             }
             fetch('/api/simulate', {
@@ -204,9 +219,8 @@
             }
             elements.cycleCount.textContent = String(simState.cycle);
             elements.blockedCount.textContent = String(simState.blocked || 0);
-            var target = currentTarget();
-            if (target && simState.cells.length > 1) {
-                var points = target.samplePoints(150);
+            var points = currentTargetPoints();
+            if (points && simState.cells.length > 1) {
                 var development = simulation.run(genome, { maxCycles: elements.cycles.value, maxCells: 8192 });
                 elements.blockedCount.textContent = String(development.blockedDivisions);
                 elements.expressedCount.textContent =
@@ -351,9 +365,31 @@
             render();
         };
 
-        elements.targetShape.addEventListener('change', resetSimulation);
-        elements.targetSize.addEventListener('input', resetSimulation);
+        elements.targetSelect.addEventListener('change', resetSimulation);
+        elements.targetScale.addEventListener('change', resetSimulation);
         elements.targetShow.addEventListener('change', resetSimulation);
+
+        elements.targetFile.addEventListener('change', function () {
+            var file = elements.targetFile.files[0];
+            if (!file) {
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function () {
+                try {
+                    var object = JSON.parse(reader.result);
+                    if (!Array.isArray(object.points) || object.points.length === 0) {
+                        throw new Error('no "points" array');
+                    }
+                    customTarget = { name: object.name || 'custom', points: object.points };
+                    elements.targetSelect.value = 'custom';
+                    resetSimulation();
+                } catch (error) {
+                    alert('Invalid target: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        });
 
         function loadGenomeObject(object) {
             genome = Morpho.Genome.fromJson(object);
@@ -363,13 +399,14 @@
         }
 
         /*
-         * Sample genomes live in ../samples/ (one JSON file per genome,
-         * listed in samples/manifest.json). They are fetched live when the
-         * viewer is served over HTTP; viewer/js/samples.js is a generated
-         * embedded fallback used when fetch() is unavailable (file://).
+         * Sample genomes live in ../samples/genomes/ (one JSON file per
+         * genome, listed in samples/genomes/manifest.json). They are fetched
+         * live when the viewer is served over HTTP; viewer/js/samples.js is
+         * a generated embedded fallback used when fetch() is unavailable
+         * (file://).
          */
         function fetchSamples() {
-            return fetch('../samples/manifest.json')
+            return fetch('../samples/genomes/manifest.json')
                 .then(function (response) {
                     if (!response.ok) {
                         throw new Error('manifest HTTP ' + response.status);
@@ -378,7 +415,7 @@
                 })
                 .then(function (manifest) {
                     return Promise.all(manifest.samples.map(function (entry) {
-                        return fetch('../samples/' + entry.file)
+                        return fetch('../samples/genomes/' + entry.file)
                             .then(function (response) {
                                 if (!response.ok) {
                                     throw new Error(entry.file + ' HTTP ' + response.status);
@@ -396,6 +433,66 @@
                         Morpho.Samples[entry.name] = { label: entry.label, genome: entry.genome };
                     });
                 });
+        }
+
+        /*
+         * Sample target shapes live in ../samples/targets/ (one normalized
+         * morphogenesis.target v1 JSON per shape, listed in manifest.json);
+         * viewer/js/targets.js is the generated embedded fallback used from
+         * file://. Both provide Morpho.TargetSamples entries {label, points}.
+         */
+        function fetchTargets() {
+            return fetch('../samples/targets/manifest.json')
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('manifest HTTP ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(function (manifest) {
+                    return Promise.all(manifest.targets.map(function (entry) {
+                        return fetch('../samples/targets/' + entry.file)
+                            .then(function (response) {
+                                if (!response.ok) {
+                                    throw new Error(entry.file + ' HTTP ' + response.status);
+                                }
+                                return response.json();
+                            })
+                            .then(function (targetObject) {
+                                return { name: entry.name, label: entry.label, points: targetObject.points };
+                            });
+                    }));
+                })
+                .then(function (entries) {
+                    Morpho.TargetSamples = {};
+                    entries.forEach(function (entry) {
+                        Morpho.TargetSamples[entry.name] = { label: entry.label, points: entry.points };
+                    });
+                });
+        }
+
+        function populateTargetSelect() {
+            var selector = elements.targetSelect;
+            var selected = selector.value;
+            while (selector.firstChild) {
+                selector.removeChild(selector.firstChild);
+            }
+            var noneOption = document.createElement('option');
+            noneOption.value = 'none';
+            noneOption.textContent = 'None';
+            selector.appendChild(noneOption);
+            Object.keys(Morpho.TargetSamples).forEach(function (key) {
+                var option = document.createElement('option');
+                option.value = key;
+                option.textContent = Morpho.TargetSamples[key].label;
+                selector.appendChild(option);
+            });
+            var customOption = document.createElement('option');
+            customOption.value = 'custom';
+            customOption.textContent = 'Custom (imported)';
+            selector.appendChild(customOption);
+            var hasSelection = Object.prototype.hasOwnProperty.call(Morpho.TargetSamples, selected);
+            selector.value = hasSelection ? selected : 'none';
         }
 
         function populateSampleSelect() {
@@ -420,6 +517,12 @@
                 /* keep the embedded fallback shipped in viewer/js/samples.js */
             })
             .then(populateSampleSelect);
+
+        fetchTargets()
+            .catch(function () {
+                /* keep the embedded fallback shipped in viewer/js/targets.js */
+            })
+            .then(populateTargetSelect);
 
         elements.sampleSelect.addEventListener('change', function () {
             var sample = Morpho.Samples[elements.sampleSelect.value];
@@ -498,11 +601,12 @@
         function startRemoteEvolution() {
             stopEvolution();
             stopPlaying();
+            var target = currentTarget();
             var body = {
                 target: {
-                    shape: elements.targetShape.value,
-                    size: parseFloat(elements.targetSize.value),
-                    points: 120
+                    name: target.name,
+                    points: target.points,
+                    scale: parseScaleInput()
                 },
                 populationSize: parseInt(elements.evolvePopulation.value, 10) || 80,
                 generations: parseInt(elements.evolveGenerations.value, 10) || 120,
@@ -600,7 +704,11 @@
                 options.blockedDivisionPenalty = 0.8;
             }
             options.maxCells = 600;
-            runner = new Morpho.GaRunner(target, options);
+            var targetShape = Morpho.TargetShapes.fromPoints(target.name, target.points);
+            var scale = parseScaleInput();
+            runner = new Morpho.GaRunner(
+                scale === 1 ? targetShape : Morpho.TargetShapes.scaled(targetShape, scale),
+                options);
             elements.evolveRun.disabled = true;
             elements.evolveStop.disabled = false;
             elements.useBest.disabled = false;

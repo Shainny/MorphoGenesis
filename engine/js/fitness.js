@@ -83,6 +83,48 @@
         }
     };
 
+    /*
+     * A target given as an explicit point cloud (morphogenesis.target v1).
+     * Points may be [x, y, z] arrays (JSON) or {x, y, z} objects; the sample
+     * count is ignored and the stored points are used as-is.
+     */
+    Morpho.TargetShapes.fromPoints = function (name, points) {
+        var cloud = [];
+        for (var i = 0; i < points.length; i++) {
+            var point = points[i];
+            if (Array.isArray(point)) {
+                cloud.push(Vec3.create(point[0], point[1], point[2]));
+            } else {
+                cloud.push(Vec3.create(point.x, point.y, point.z));
+            }
+        }
+        return {
+            name: name || 'custom',
+            samplePoints: function () {
+                return cloud.slice();
+            }
+        };
+    };
+
+    /*
+     * Rescales a target: every sampled point is multiplied by the scale.
+     * Sample files are normalized to [-1, 1]; the simulation scale is
+     * applied on top of them (e.g. 10 gives an organism room to grow).
+     */
+    Morpho.TargetShapes.scaled = function (shape, scale) {
+        return {
+            name: shape.name,
+            samplePoints: function (count) {
+                var points = shape.samplePoints(count);
+                var scaled = [];
+                for (var i = 0; i < points.length; i++) {
+                    scaled.push(Vec3.scale(points[i], scale));
+                }
+                return scaled;
+            }
+        };
+    };
+
     function meanNearestDistance(from, to) {
         var total = 0;
         for (var i = 0; i < from.length; i++) {
