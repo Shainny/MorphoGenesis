@@ -1,5 +1,5 @@
 /*
- * Target shapes (deterministic point clouds) and symmetric nearest-neighbor
+ * Target shapes (explicit point clouds) and symmetric nearest-neighbor
  * fitness - faithful port of Morphogenesis.Core.Evolution (C#).
  */
 (function (root) {
@@ -8,85 +8,12 @@
     var Morpho = root.Morpho = root.Morpho || {};
     var Vec3 = Morpho.Vec3;
 
-    function goldenSpiralSurface(radius, count, yScale) {
-        var points = [];
-        var goldenAngle = Math.PI * (3 - Math.sqrt(5));
-        for (var i = 0; i < count; i++) {
-            var t = count === 1 ? 0.5 : i / (count - 1);
-            var y = (t - 0.5) * yScale * 2;
-            var radiusAtY = Math.sqrt(Math.max(0, 1 - (y / yScale) * (y / yScale)));
-            var theta = goldenAngle * i;
-            points.push(Vec3.create(
-                Math.cos(theta) * radiusAtY * radius,
-                y,
-                Math.sin(theta) * radiusAtY * radius));
-        }
-        return points;
-    }
-
-    Morpho.TargetShapes = {
-        sphere: function (radius) {
-            return {
-                name: 'sphere',
-                samplePoints: function (count) {
-                    var points = [];
-                    var goldenAngle = Math.PI * (3 - Math.sqrt(5));
-                    for (var i = 0; i < count; i++) {
-                        var y = count === 1 ? 0 : 1 - (2 * i) / (count - 1);
-                        var radiusAtY = Math.sqrt(Math.max(0, 1 - y * y));
-                        var theta = goldenAngle * i;
-                        points.push(Vec3.create(
-                            Math.cos(theta) * radiusAtY * radius,
-                            y * radius,
-                            Math.sin(theta) * radiusAtY * radius));
-                    }
-                    return points;
-                }
-            };
-        },
-        cylinder: function (radius, height) {
-            return {
-                name: 'cylinder',
-                samplePoints: function (count) {
-                    return goldenSpiralSurface(radius, count, height / 2);
-                }
-            };
-        },
-        box: function (size) {
-            var rng = new Morpho.Rng(12345);
-            return {
-                name: 'box',
-                samplePoints: function (count) {
-                    var points = [];
-                    var half = size / 2;
-                    for (var i = 0; i < count; i++) {
-                        var face = i % 6;
-                        var u = (rng.next() - 0.5) * size;
-                        var v = (rng.next() - 0.5) * size;
-                        if (face === 0) {
-                            points.push(Vec3.create(u, v, half));
-                        } else if (face === 1) {
-                            points.push(Vec3.create(u, v, -half));
-                        } else if (face === 2) {
-                            points.push(Vec3.create(u, half, v));
-                        } else if (face === 3) {
-                            points.push(Vec3.create(u, -half, v));
-                        } else if (face === 4) {
-                            points.push(Vec3.create(half, u, v));
-                        } else {
-                            points.push(Vec3.create(-half, u, v));
-                        }
-                    }
-                    return points;
-                }
-            };
-        }
-    };
+    Morpho.TargetShapes = {};
 
     /*
      * A target given as an explicit point cloud (morphogenesis.target v1).
-     * Points may be [x, y, z] arrays (JSON) or {x, y, z} objects; the sample
-     * count is ignored and the stored points are used as-is.
+     * Points may be [x, y, z] arrays (JSON) or {x, y, z} objects; the stored
+     * points are used as-is for every evaluation.
      */
     Morpho.TargetShapes.fromPoints = function (name, points) {
         var cloud = [];
@@ -98,31 +25,23 @@
                 cloud.push(Vec3.create(point.x, point.y, point.z));
             }
         }
-        return {
-            name: name || 'custom',
-            samplePoints: function () {
-                return cloud.slice();
-            }
-        };
+        if (cloud.length === 0) {
+            throw new Error('A target shape needs at least one point.');
+        }
+        return { name: name || 'custom', points: cloud };
     };
 
     /*
-     * Rescales a target: every sampled point is multiplied by the scale.
+     * Rescales a target: every point is multiplied by the scale.
      * Sample files are normalized to [-1, 1]; the simulation scale is
      * applied on top of them (e.g. 10 gives an organism room to grow).
      */
     Morpho.TargetShapes.scaled = function (shape, scale) {
-        return {
-            name: shape.name,
-            samplePoints: function (count) {
-                var points = shape.samplePoints(count);
-                var scaled = [];
-                for (var i = 0; i < points.length; i++) {
-                    scaled.push(Vec3.scale(points[i], scale));
-                }
-                return scaled;
-            }
-        };
+        var scaled = [];
+        for (var i = 0; i < shape.points.length; i++) {
+            scaled.push(Vec3.scale(shape.points[i], scale));
+        }
+        return { name: shape.name, points: scaled };
     };
 
     function meanNearestDistance(from, to) {

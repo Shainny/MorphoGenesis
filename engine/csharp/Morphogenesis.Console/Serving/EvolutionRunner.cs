@@ -90,7 +90,7 @@ public sealed class EvolutionRunner
     /// Starts a new evolution, replacing any previous finished or stopped run.
     /// </summary>
     /// <exception cref="InvalidOperationException">A run is already active.</exception>
-    public void Start(ITargetShape target, GaOptions options)
+    public void Start(TargetShape target, GaOptions options)
     {
         if (target == null)
         {
@@ -166,7 +166,7 @@ public sealed class EvolutionRunner
         }
     }
 
-    private void Run(ITargetShape target, GaOptions options)
+    private void Run(TargetShape target, GaOptions options)
     {
         try
         {

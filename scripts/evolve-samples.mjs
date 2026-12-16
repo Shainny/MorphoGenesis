@@ -4,7 +4,7 @@
  * Adjust the options below for longer, better evolutions.
  */
 import { createRequire } from 'module';
-import { writeFileSync } from 'fs';
+import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
@@ -18,21 +18,31 @@ require(join(root, 'engine/js/ga.js'));
 
 const Morpho = globalThis.Morpho;
 
+/*
+ * Loads a normalized target cloud from samples/targets/ and grows it at the
+ * given scale (normalized [-1, 1] files, scale applied on top).
+ */
+function loadTarget(name, scale) {
+    const file = JSON.parse(readFileSync(join(root, 'samples/targets', `${name}.json`), 'utf8'));
+    return Morpho.TargetShapes.scaled(
+        Morpho.TargetShapes.fromPoints(file.name || name, file.points), scale);
+}
+
 const jobs = [
     {
         file: 'sphere-evolved.json',
-        target: Morpho.TargetShapes.sphere(3),
+        target: loadTarget('sphere', 3),
         options: {
             genomeLength: 24, populationSize: 80, generations: 400,
-            maxCycles: 48, maxCells: 600, maxDivisions: 6, targetPoints: 100, seed: 1234
+            maxCycles: 48, maxCells: 600, maxDivisions: 6, seed: 1234
         }
     },
     {
         file: 'box-evolved.json',
-        target: Morpho.TargetShapes.box(5),
+        target: loadTarget('box', 5),
         options: {
             genomeLength: 24, populationSize: 80, generations: 400,
-            maxCycles: 48, maxCells: 600, maxDivisions: 6, targetPoints: 100, seed: 4321
+            maxCycles: 48, maxCells: 600, maxDivisions: 6, seed: 4321
         }
     }
 ];

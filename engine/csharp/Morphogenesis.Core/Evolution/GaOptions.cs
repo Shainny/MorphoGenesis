@@ -32,8 +32,6 @@ public sealed class GaOptions
 
     public int TournamentSize { get; set; } = 3;
 
-    public int TargetPoints { get; set; } = 120;
-
     /// <summary>
     /// Weight of the collision-blocked divisions penalty in the fitness
     /// score. 0 disables the penalty.

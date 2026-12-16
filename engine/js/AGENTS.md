@@ -7,7 +7,7 @@
 | Vector math, deterministic RNG, shared namespace | `morpho.js` |
 | Genome model + JSON I/O | `genome.js` |
 | Development engine (full run + one-cycle step, collision rule) | `simulation.js` |
-| Target shapes + fitness (three development penalties) | `fitness.js` |
+| Point-cloud targets + fitness (three development penalties) | `fitness.js` |
 | Genetic algorithm (steppable runner) | `ga.js` |
 | Engine tests (Node) | `tests/engine.test.mjs` |
 

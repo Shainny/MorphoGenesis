@@ -17,7 +17,7 @@ namespace Morphogenesis.Console;
 ///
 /// Examples (run from the repository root):
 ///   dotnet run --project engine/csharp/Morphogenesis.Console -- simulate --genome samples/genomes/sphere-evolved.json --cycles 40 --out cells.json
-///   dotnet run --project engine/csharp/Morphogenesis.Console -- evolve --target sphere --size 5 --generations 150 --out best.json
+///   dotnet run --project engine/csharp/Morphogenesis.Console -- evolve --target samples/targets/sphere.json --scale 10 --out best.json
 ///   dotnet run --project engine/csharp/Morphogenesis.Console -- serve --port 8080
 /// </summary>
 public static class Program
@@ -47,6 +47,11 @@ public static class Program
         catch (InvalidGenomeException e)
         {
             System.Console.Error.WriteLine($"Genome error: {e.Message}");
+            return 2;
+        }
+        catch (InvalidTargetException e)
+        {
+            System.Console.Error.WriteLine($"Target error: {e.Message}");
             return 2;
         }
         catch (Exception e) when (e is ArgumentException or IOException)
@@ -100,9 +105,9 @@ public static class Program
 
     private static int RunEvolve(Dictionary<string, string> options)
     {
-        string shapeName = Get(options, "--target", "sphere");
-        double size = GetDouble(options, "--size", 5.0);
-        ITargetShape target = TargetShapes.FromName(shapeName, size);
+        string targetPath = Get(options, "--target", "samples/targets/sphere.json");
+        double scale = GetDouble(options, "--scale", 10.0);
+        TargetShape target = TargetJson.LoadFile(targetPath).Scaled(scale);
         var gaOptions = new GaOptions
         {
             GenomeLength = GetInt(options, "--genes", 24),
@@ -212,9 +217,12 @@ public static class Program
 
             Usage:
               simulate --genome <file.json> [--cycles N] [--max-cells N] [--out cells.json]
-              evolve   --target sphere|box|cylinder [--size R] [--genes N] [--population N]
+              evolve   --target <target.json> [--scale S] [--genes N] [--population N]
                        [--generations N] [--seed N] [--out best-genome.json]
               serve    [--port 8080] [--root viewer] [--assets .]
+
+            evolve --target is a morphogenesis.target v1 JSON file (see
+            samples/targets/), normalized to [-1, 1] and grown at --scale.
             """);
     }
 }

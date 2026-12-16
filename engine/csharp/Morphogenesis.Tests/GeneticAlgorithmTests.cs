@@ -8,6 +8,27 @@ namespace Morphogenesis.Tests;
 
 public class GeneticAlgorithmTests
 {
+    /*
+     * Deterministic sphere sampling (golden spiral) for the test targets:
+     * targets are plain point clouds, so the tests build their clouds inline
+     * instead of relying on any built-in parametric shape.
+     */
+    private static List<Vec3> SphereCloud(double radius, int count)
+    {
+        var points = new List<Vec3>(count);
+        double goldenAngle = Math.PI * (3.0 - Math.Sqrt(5.0));
+        for (int i = 0; i < count; i++)
+        {
+            double y = count == 1 ? 0.0 : 1.0 - (2.0 * i) / (count - 1);
+            double radiusAtY = Math.Sqrt(Math.Max(0.0, 1.0 - y * y));
+            double theta = goldenAngle * i;
+            points.Add(new Vec3(
+                Math.Cos(theta) * radiusAtY * radius,
+                y * radius,
+                Math.Sin(theta) * radiusAtY * radius));
+        }
+        return points;
+    }
     [Fact]
     public void EvolutionImprovesFitnessOnSphereTarget()
     {
@@ -19,10 +40,9 @@ public class GeneticAlgorithmTests
             MaxCycles = 24,
             MaxCells = 300,
             MaxDivisions = 4,
-            TargetPoints = 60,
             Seed = 7
         };
-        ITargetShape target = TargetShapes.Sphere(3.0);
+        var target = new TargetShape("sphere", SphereCloud(3.0, 60));
         double initialFitness = FitnessOfRandomIndividual(target, options);
         GaResult result = new GeneticAlgorithm(target, options).Evolve();
 
@@ -42,11 +62,10 @@ public class GeneticAlgorithmTests
             Generations = 10,
             MaxCycles = 16,
             MaxCells = 200,
-            TargetPoints = 40,
             Seed = 99
         };
-        GaResult first = new GeneticAlgorithm(TargetShapes.Sphere(2.0), options).Evolve();
-        GaResult second = new GeneticAlgorithm(TargetShapes.Sphere(2.0), options).Evolve();
+        GaResult first = new GeneticAlgorithm(new TargetShape("sphere", SphereCloud(2.0, 40)), options).Evolve();
+        GaResult second = new GeneticAlgorithm(new TargetShape("sphere", SphereCloud(2.0, 40)), options).Evolve();
         Assert.Equal(first.BestFitness, second.BestFitness, 9);
     }
 
@@ -59,7 +78,7 @@ public class GeneticAlgorithmTests
         SimulationResult development = new Simulation().Run(
             genome,
             new SimulationOptions { MaxCycles = 10, MaxCells = 8192 });
-        var targetPoints = TargetShapes.Sphere(2.0).SamplePoints(20);
+        var targetPoints = SphereCloud(2.0, 20);
 
         Assert.Equal(1, development.BlockedDivisions);
         double plain = Fitness.Evaluate(development.Positions(), targetPoints);
@@ -85,7 +104,7 @@ public class GeneticAlgorithmTests
         SimulationResult development = new Simulation().Run(
             looping,
             new SimulationOptions { MaxCycles = 6, MaxCells = 8192 });
-        var targetPoints = TargetShapes.Sphere(2.0).SamplePoints(20);
+        var targetPoints = SphereCloud(2.0, 20);
 
         Assert.Equal(1, development.ExpressedGenes);
         Assert.False(development.StoppedNaturally);
@@ -98,13 +117,13 @@ public class GeneticAlgorithmTests
         Assert.Equal(shapeOnly + 0.5 * 4.0 / 5.0, withoutRunaway, 9);
     }
 
-    private static double FitnessOfRandomIndividual(ITargetShape target, GaOptions options)
+    private static double FitnessOfRandomIndividual(TargetShape target, GaOptions options)
     {
         GaResult randomResult = new GeneticAlgorithm(target, options).Evolve(progress: (_, _) => true);
         Genome random = randomResult.BestGenome;
         SimulationResult development = new Simulation().Run(
             random,
             new SimulationOptions { MaxCycles = options.MaxCycles, MaxCells = options.MaxCells });
-        return Fitness.Evaluate(development, target.SamplePoints(options.TargetPoints));
+        return Fitness.Evaluate(development, target.Points);
     }
 }
