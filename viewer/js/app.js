@@ -100,7 +100,7 @@
             }
             var shape = Morpho.TargetShapes.fromPoints(target.name, target.points);
             var scale = parseScaleInput();
-            return scale === 1 ? shape.samplePoints() : Morpho.TargetShapes.scaled(shape, scale).samplePoints();
+            return scale === 1 ? shape.points : Morpho.TargetShapes.scaled(shape, scale).points;
         }
 
         function maxCycles() {

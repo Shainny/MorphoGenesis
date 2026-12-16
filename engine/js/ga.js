@@ -22,7 +22,6 @@
             directionPerturbation: 0.4,
             eliteCount: 4,
             tournamentSize: 3,
-            targetPoints: 100,
             blockedDivisionPenalty: 0.8,
             unexpressedGenePenalty: 0.5,
             runawayGrowthPenalty: 1.0,
@@ -83,7 +82,7 @@
             }
         }
         var rng = new Morpho.Rng(options.seed);
-        var targetPoints = target.samplePoints(options.targetPoints);
+        var targetPoints = target.points;
         var population = [];
         var history = [];
         var generation = 0;

@@ -46,7 +46,11 @@ public class ServerTests
                 },
                 "maxCycles": 5,
                 "maxCells": 8192,
-                "target": { "shape": "sphere", "size": 3, "points": 50 }
+                "target": {
+                    "name": "sphere",
+                    "points": [[0, 0, 3], [3, 0, 0], [0, 3, 0], [0, 0, -3], [-3, 0, 0], [0, -3, 0]],
+                    "scale": 1
+                }
             }
             """;
 
@@ -153,6 +157,7 @@ public class ServerTests
         Assert.Equal(400, HandleApi("POST", "/api/simulate", $"{{ \"genome\": {genome}, \"target\": {{ \"points\": [] }} }}").StatusCode);
         Assert.Equal(400, HandleApi("POST", "/api/simulate", $"{{ \"genome\": {genome}, \"target\": {{ \"points\": [[0, 0, \"x\"]] }} }}").StatusCode);
         Assert.Equal(400, HandleApi("POST", "/api/simulate", $"{{ \"genome\": {genome}, \"target\": {{ \"points\": [[0, 0, 0]], \"scale\": -1 }} }}").StatusCode);
+        Assert.Equal(400, HandleApi("POST", "/api/simulate", $"{{ \"genome\": {genome}, \"target\": {{ \"shape\": \"sphere\", \"size\": 3 }} }}").StatusCode);
     }
 
     [Fact]
@@ -175,7 +180,7 @@ public class ServerTests
             """;
 
         Assert.Equal(200, HandleApi("POST", "/api/evolution/start", body).StatusCode);
-        HandleApi("POST", "/api/evolution/stop");
+        HandleApi("POST", "/api/evolution/stop", null);
         int attempts = 0;
         while (attempts < 500)
         {

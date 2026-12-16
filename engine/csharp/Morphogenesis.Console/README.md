@@ -11,9 +11,11 @@ dotnet run --project engine/csharp/Morphogenesis.Console -- simulate \
     --genome samples/genomes/sphere-evolved.json --cycles 40 --out cells.json
 
 # Search a genome matching a target shape with the genetic algorithm
+# (--target is a morphogenesis.target v1 JSON file, normalized to [-1, 1]
+# and grown at --scale)
 dotnet run --project engine/csharp/Morphogenesis.Console -- evolve \
-    --target sphere --size 3 --population 80 --generations 150 \
-    --genes 24 --seed 1234 --out best-genome.json
+    --target samples/targets/sphere.json --scale 10 --population 80 \
+    --generations 150 --genes 24 --seed 1234 --out best-genome.json
 
 # Serve the viewer on localhost with the C# engine as its backend
 dotnet run --project engine/csharp/Morphogenesis.Console -- serve \
@@ -23,7 +25,9 @@ dotnet run --project engine/csharp/Morphogenesis.Console -- serve \
 - `simulate` options: `--genome` (required), `--cycles`, `--max-cells`,
   `--out`. Writes a `morphogenesis.cells` JSON file
   (`positions`: array of `[x, y, z]`) and prints a summary.
-- `evolve` options: `--target` (`sphere` | `box` | `cylinder`), `--size`,
+- `evolve` options: `--target` (path to a `morphogenesis.target` v1 JSON
+  file, default `samples/targets/sphere.json`), `--scale` (grown size of the
+  normalized target, default 10),
   `--population`, `--generations`, `--genes`, `--max-divisions`, `--cycles`,
   `--blocked-penalty` (collision-blocked divisions fitness penalty weight,
   default 0.8), `--unexpressed-penalty` (never-read genes penalty weight,

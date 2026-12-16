@@ -45,7 +45,11 @@ public class EvolutionServerTests
     {
         return $$"""
             {
-              "target": { "shape": "sphere", "size": 3, "points": 24 },
+              "target": {
+                "name": "line",
+                "points": [[0, 0, 0], [1, 0, 0], [2, 0, 0], [0, 1, 0], [1, 1, 0]],
+                "scale": 3
+              },
               "populationSize": {{population}},
               "generations": {{generations}},
               "genomeLength": {{genomeLength}},
@@ -157,7 +161,10 @@ public class EvolutionServerTests
         Assert.Equal(400, Send("POST", "/api/evolution/start", "{ \"populationSize\": 8 }").StatusCode);
         Assert.Equal(
             400,
-            Send("POST", "/api/evolution/start", StartBody(generations: 2).Replace("sphere", "pyramid")).StatusCode);
+            Send("POST", "/api/evolution/start", StartBody(generations: 2).Replace("points", "shape")).StatusCode);
+        Assert.Equal(
+            400,
+            Send("POST", "/api/evolution/start", StartBody(generations: 2).Replace("\"scale\": 3", "\"scale\": -1")).StatusCode);
     }
 
     [Fact]

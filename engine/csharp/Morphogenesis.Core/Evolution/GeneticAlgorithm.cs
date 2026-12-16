@@ -21,13 +21,13 @@ public sealed class GeneticAlgorithm
 
     private readonly Simulation _simulation;
 
-    private readonly ITargetShape _target;
+    private readonly TargetShape _target;
 
     private readonly List<Vec3> _targetPoints;
 
     private readonly Random _random;
 
-    public GeneticAlgorithm(ITargetShape target, GaOptions options)
+    public GeneticAlgorithm(TargetShape target, GaOptions options)
     {
         if (target == null)
         {
@@ -41,7 +41,7 @@ public sealed class GeneticAlgorithm
         _options = options;
         _simulation = new Simulation();
         _random = new Random(options.Seed);
-        _targetPoints = target.SamplePoints(options.TargetPoints);
+        _targetPoints = new List<Vec3>(target.Points);
     }
 
     /// <summary>

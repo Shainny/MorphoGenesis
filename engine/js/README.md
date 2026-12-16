@@ -11,7 +11,7 @@ under Node (`require`). No dependencies, no build step.
 | `morpho.js` | `Morpho` namespace, `Vec3`, deterministic PRNG (mulberry32) |
 | `genome.js` | Genome model + JSON import/export (same `morphogenesis.genome` v1 schema as the C# engine) |
 | `simulation.js` | Faithful port of `Morphogenesis.Core.Simulations` (`run` + incremental `step`, collision rule included) |
-| `fitness.js` | Target shapes (sphere/box/cylinder) + symmetric fitness with the three development penalties (blocked divisions 0.8, unexpressed genes 0.5, runaway growth 1.0 by default) |
+| `fitness.js` | Point-cloud target helpers (`fromPoints`, `scaled`) + symmetric fitness with the three development penalties (blocked divisions 0.8, unexpressed genes 0.5, runaway growth 1.0 by default) |
 | `ga.js` | Genetic algorithm with one-generation steps (`GaRunner`) so a UI can animate the search without blocking |
 | `tests/engine.test.mjs` | Node tests mirroring the xUnit suite: `node engine/js/tests/engine.test.mjs` |
 

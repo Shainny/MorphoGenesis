@@ -14,57 +14,56 @@ public class TargetShapeTests
     };
 
     [Fact]
-    public void PointClusterKeepsItsPointsAndName()
+    public void KeepsItsPointsAndName()
     {
-        ITargetShape shape = TargetShapes.FromPoints("my-shape", Triangle);
+        var shape = new TargetShape("my-shape", Triangle);
 
         Assert.Equal("my-shape", shape.Name);
-        List<Vec3> points = shape.SamplePoints(123);
-        Assert.Equal(3, points.Count);
-        Assert.Equal(Triangle[1], points[1]);
+        Assert.Equal(3, shape.Points.Count);
+        Assert.Equal(Triangle[1], shape.Points[1]);
     }
 
     [Fact]
-    public void PointClusterIgnoresTheSampleCount()
+    public void DefaultsTheNameToCustom()
     {
-        ITargetShape shape = TargetShapes.FromPoints("cloud", Triangle);
-
-        Assert.Equal(shape.SamplePoints(1), shape.SamplePoints(4000));
+        Assert.Equal("custom", new TargetShape(null, Triangle).Name);
+        Assert.Equal("custom", new TargetShape("  ", Triangle).Name);
     }
 
     [Fact]
-    public void ScaledMultipliesEverySampledPoint()
+    public void ScaledMultipliesEveryPoint()
     {
-        ITargetShape shape = TargetShapes.Scaled(TargetShapes.FromPoints("unit", Triangle), 10.0);
+        TargetShape shape = new TargetShape("unit", Triangle).Scaled(10.0);
 
-        List<Vec3> points = shape.SamplePoints(0);
-        Assert.Equal(new Vec3(0, 0, 0), points[0]);
-        Assert.Equal(new Vec3(10, 0, 0), points[1]);
-        Assert.Equal(new Vec3(0, 0, 10), points[2]);
+        Assert.Equal(new Vec3(0, 0, 0), shape.Points[0]);
+        Assert.Equal(new Vec3(10, 0, 0), shape.Points[1]);
+        Assert.Equal(new Vec3(0, 0, 10), shape.Points[2]);
     }
 
     [Fact]
-    public void ScaledKeepsTheInnerName()
+    public void ScaledKeepsTheNameAndLeavesTheOriginalUntouched()
     {
-        ITargetShape shape = TargetShapes.Scaled(TargetShapes.Sphere(1.0), 5.0);
+        var original = new TargetShape("unit", Triangle);
+        TargetShape scaled = original.Scaled(5.0);
 
-        Assert.Equal("sphere", shape.Name);
-        Assert.All(shape.SamplePoints(12), point => Assert.Equal(5.0, point.Length, 6));
+        Assert.Equal("unit", scaled.Name);
+        Assert.Equal(Triangle[1], original.Points[1]);
+        Assert.Equal(new Vec3(5, 0, 0), scaled.Points[1]);
     }
 
     [Fact]
-    public void FromPointsRejectsAnEmptyCloud()
+    public void RejectsAnEmptyCloud()
     {
-        Assert.Throws<ArgumentException>(() => TargetShapes.FromPoints("empty", Array.Empty<Vec3>()));
-        Assert.Throws<ArgumentNullException>(() => TargetShapes.FromPoints("null", null!));
+        Assert.Throws<ArgumentException>(() => new TargetShape("empty", Array.Empty<Vec3>()));
+        Assert.Throws<ArgumentNullException>(() => new TargetShape("null", null!));
     }
 
     [Fact]
     public void ScaledRejectsNonPositiveScales()
     {
-        ITargetShape inner = TargetShapes.FromPoints("unit", Triangle);
-        Assert.Throws<ArgumentException>(() => TargetShapes.Scaled(inner, 0.0));
-        Assert.Throws<ArgumentException>(() => TargetShapes.Scaled(inner, -2.0));
-        Assert.Throws<ArgumentException>(() => TargetShapes.Scaled(inner, double.NaN));
+        var shape = new TargetShape("unit", Triangle);
+        Assert.Throws<ArgumentException>(() => shape.Scaled(0.0));
+        Assert.Throws<ArgumentException>(() => shape.Scaled(-2.0));
+        Assert.Throws<ArgumentException>(() => shape.Scaled(double.NaN));
     }
 }

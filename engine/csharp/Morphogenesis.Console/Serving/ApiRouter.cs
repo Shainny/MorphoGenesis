@@ -115,7 +115,7 @@ public sealed class ApiRouter
             switch (path)
             {
                 case "/api/evolution/start":
-                    (ITargetShape target, GaOptions options) = ParseEvolutionRequest(body);
+                    (TargetShape target, GaOptions options) = ParseEvolutionRequest(body);
                     _evolution.Start(target, options);
                     break;
                 case "/api/evolution/stop":
@@ -139,7 +139,7 @@ public sealed class ApiRouter
         return HttpResponse.Json(WriteEvolutionStatus(_evolution.Snapshot()));
     }
 
-    private static (ITargetShape Target, GaOptions Options) ParseEvolutionRequest(byte[]? body)
+    private static (TargetShape Target, GaOptions Options) ParseEvolutionRequest(byte[]? body)
     {
         if (body == null || body.Length == 0)
         {
@@ -159,47 +159,38 @@ public sealed class ApiRouter
         {
             throw new ArgumentException("Missing 'target' property.");
         }
-        ITargetShape target = ParseTarget(targetElement);
+        TargetShape target = ParseTarget(targetElement);
         GaOptions options = new GaOptions();
         options.PopulationSize = GetInt(root, "populationSize", options.PopulationSize);
         options.Generations = GetInt(root, "generations", options.Generations);
         options.GenomeLength = GetInt(root, "genomeLength", options.GenomeLength);
         options.MaxCycles = GetInt(root, "maxCycles", options.MaxCycles);
         options.MaxCells = GetInt(root, "maxCells", options.MaxCells);
-        options.TargetPoints = GetInt(targetElement, "points", options.TargetPoints);
         options.BlockedDivisionPenalty = GetDouble(root, "blockedDivisionPenalty", options.BlockedDivisionPenalty);
         options.Seed = GetInt(root, "seed", options.Seed);
         return (target, options);
     }
 
     /// <summary>
-    /// Reads a target from a request. Two forms are accepted:
-    /// - {"points": [[x, y, z], ...], "scale": 10} - an explicit point
-    ///   cloud (morphogenesis.target v1, normalized to [-1, 1]) rescaled by
-    ///   the given scale (default 10);
-    /// - {"shape": "sphere", "size": 3} - the built-in parametric shapes
-    ///   (kept for the CLI and older clients).
+    /// Reads a target from a request: an explicit point cloud (morphogenesis.
+    /// target v1, normalized to [-1, 1]) rescaled by the given scale
+    /// (default 10).
     /// </summary>
-    private static ITargetShape ParseTarget(JsonElement targetElement)
+    private static TargetShape ParseTarget(JsonElement targetElement)
     {
-        if (targetElement.TryGetProperty("points", out JsonElement pointsElement)
-            && pointsElement.ValueKind == JsonValueKind.Array)
+        if (!targetElement.TryGetProperty("points", out JsonElement pointsElement)
+            || pointsElement.ValueKind != JsonValueKind.Array)
         {
-            string name = targetElement.TryGetProperty("name", out JsonElement nameElement)
-                ? nameElement.GetString() ?? "custom"
-                : "custom";
-            return TargetShapes.Scaled(
-                ReadPointCluster(name, pointsElement),
-                GetDouble(targetElement, "scale", DefaultTargetScale));
+            throw new ArgumentException("Missing 'points' array (morphogenesis.target v1).");
         }
-        string shape = targetElement.TryGetProperty("shape", out JsonElement shapeElement)
-            ? shapeElement.GetString() ?? "sphere"
-            : "sphere";
-        double size = GetDouble(targetElement, "size", 3.0);
-        return TargetShapes.FromName(shape, size);
+        string name = targetElement.TryGetProperty("name", out JsonElement nameElement)
+            ? nameElement.GetString() ?? "custom"
+            : "custom";
+        return ReadPointCluster(name, pointsElement)
+            .Scaled(GetDouble(targetElement, "scale", DefaultTargetScale));
     }
 
-    private static ITargetShape ReadPointCluster(string name, JsonElement pointsElement)
+    private static TargetShape ReadPointCluster(string name, JsonElement pointsElement)
     {
         var points = new List<Vec3>();
         foreach (JsonElement point in pointsElement.EnumerateArray())
@@ -226,7 +217,7 @@ public sealed class ApiRouter
                 throw new ArgumentException($"Too many target points (max {MaxTargetPoints}).");
             }
         }
-        return TargetShapes.FromPoints(name, points);
+        return new TargetShape(name, points);
     }
 
     private static string WriteEvolutionStatus(EvolutionSnapshot snapshot)
@@ -311,8 +302,7 @@ public sealed class ApiRouter
             MaxCells = GetInt(root, "maxCells", 8192)
         };
         double blockedPenalty = GetDouble(root, "blockedDivisionPenalty", Fitness.BlockedDivisionPenalty);
-        ITargetShape? target = null;
-        int targetPointCount = 150;
+        TargetShape? target = null;
         if (root.TryGetProperty("target", out JsonElement targetElement)
             && targetElement.ValueKind == JsonValueKind.Object)
         {
@@ -324,7 +314,6 @@ public sealed class ApiRouter
             {
                 return HttpResponse.Text(400, $"Invalid target: {e.Message}\n", "text/plain");
             }
-            targetPointCount = GetInt(targetElement, "points", 150);
         }
         SimulationResult result = new Simulation().Run(genome, simulationOptions);
         double? fitness = null;
@@ -333,7 +322,7 @@ public sealed class ApiRouter
             fitness = Fitness.Evaluate(
                 result,
                 genome,
-                target.SamplePoints(targetPointCount),
+                target.Points,
                 blockedPenalty,
                 Fitness.UnexpressedGenePenalty,
                 Fitness.RunawayGrowthPenalty);

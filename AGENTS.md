@@ -96,8 +96,11 @@ This AGENTS.md is the authoritative in-repository copy and must be kept in sync.
   project differs from the shared configuration.
 - Keep sample target shapes normalized to [-1, 1] and generated only by
   `scripts/generate-targets.mjs`; the engines apply the scale on top of
-  them (`TargetShapes.Scaled` / `TargetShapes.scaled`, default 10 in the
+  them (`TargetShape.Scaled` / `TargetShapes.scaled`, default 10 in the
   viewer).
+- Keep targets as plain point clouds everywhere: the engines never build a
+  shape from a name, only `scripts/generate-targets.mjs` turns a shape name
+  (sphere, box, cylinder) into a normalized target file.
 
 ## Do not
 
@@ -115,9 +118,9 @@ This AGENTS.md is the authoritative in-repository copy and must be kept in sync.
 
 ## Known state
 
-- CI is green: the C# solution builds and passes the xUnit suite (41/41,
-  including the API, server-side evolution and target-shape tests) and the
-  JS port passes its Node suite (19/19) on GitHub Actions
+- CI is green: the C# solution builds and passes the xUnit suite (47/47,
+  including the API, server-side evolution and target-shape/JSON tests) and
+  the JS port passes its Node suite (19/19) on GitHub Actions
   (`.github/workflows/ci.yml`).
 - The server-side GA (`serve` command) runs one evolution at a time on a
   background thread; the viewer drives it with `/api/evolution/start`,

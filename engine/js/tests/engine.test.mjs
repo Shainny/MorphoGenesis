@@ -15,6 +15,26 @@ require('../ga.js');
 const Morpho = globalThis.Morpho;
 const Vec3 = Morpho.Vec3;
 
+/*
+ * Local deterministic sphere sampler (golden spiral) for tests: targets are
+ * plain point clouds, so the tests build their clouds inline instead of
+ * relying on any built-in parametric shape.
+ */
+function sphereCloud(radius, count) {
+    const points = [];
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < count; i++) {
+        const y = count === 1 ? 0 : 1 - (2 * i) / (count - 1);
+        const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = goldenAngle * i;
+        points.push(Vec3.create(
+            Math.cos(theta) * radiusAtY * radius,
+            y * radius,
+            Math.sin(theta) * radiusAtY * radius));
+    }
+    return points;
+}
+
 let failures = 0;
 
 function test(name, fn) {
@@ -86,7 +106,7 @@ test('fitness penalizes unexpressed genes and runaway growth', () => {
         new Morpho.Gene(Vec3.create(1, 0, 0), 0, 1)
     ]);
     const development = new Morpho.Simulation().run(looping, { maxCycles: 6, maxCells: 8192 });
-    const points = Morpho.TargetShapes.sphere(2).samplePoints(20);
+    const points = sphereCloud(2, 20);
     const positions = development.cells.map(function (cell) { return cell.position; });
     const shapeOnly = Morpho.Fitness.evaluate(positions, points);
 
@@ -182,15 +202,15 @@ test('invalid genomes are rejected', () => {
     assert(rejected, 'empty genome should be rejected');
 });
 
-test('sphere target points lie on the sphere', () => {
-    const points = Morpho.TargetShapes.sphere(3).samplePoints(50);
+test('sphere cloud points lie on the sphere', () => {
+    const points = sphereCloud(3, 50);
     for (const point of points) {
         close(Vec3.length(point), 3, 1e-9);
     }
 });
 
 test('fitness is zero for identical clouds', () => {
-    const points = Morpho.TargetShapes.sphere(2).samplePoints(20);
+    const points = sphereCloud(2, 20);
     close(Morpho.Fitness.evaluate(points, points), 0, 1e-12);
 });
 
@@ -200,7 +220,7 @@ test('fitness penalizes collision-blocked divisions', () => {
         new Morpho.Gene(Vec3.create(-1, 0, 0), 0, 1)
     ]);
     const development = new Morpho.Simulation().run(genome, { maxCycles: 10, maxCells: 8192 });
-    const points = Morpho.TargetShapes.sphere(2).samplePoints(20);
+    const points = sphereCloud(2, 20);
     const positions = development.cells.map(function (cell) { return cell.position; });
     const plain = Morpho.Fitness.evaluate(positions, points);
     assert(development.blockedDivisions === 1, 'expected 1 blocked division');
@@ -225,10 +245,9 @@ test('genetic algorithm improves fitness on a sphere target', () => {
         maxCycles: 24,
         maxCells: 300,
         maxDivisions: 4,
-        targetPoints: 60,
         seed: 7
     };
-    const runner = Morpho.evolve(Morpho.TargetShapes.sphere(3), options);
+    const runner = Morpho.evolve(Morpho.TargetShapes.fromPoints('sphere', sphereCloud(3, 60)), options);
     const first = runner.history[0];
     const last = runner.history[runner.history.length - 1];
     console.log(`     GA fitness: first=${first.toFixed(4)} last=${last.toFixed(4)}`);
@@ -239,17 +258,17 @@ test('genetic algorithm improves fitness on a sphere target', () => {
 test('same seed gives same evolution', () => {
     const options = {
         genomeLength: 8, populationSize: 12, generations: 10,
-        maxCycles: 16, maxCells: 200, targetPoints: 40, seed: 99
+        maxCycles: 16, maxCells: 200, seed: 99
     };
-    const first = Morpho.evolve(Morpho.TargetShapes.sphere(2), options);
-    const second = Morpho.evolve(Morpho.TargetShapes.sphere(2), options);
+    const first = Morpho.evolve(Morpho.TargetShapes.fromPoints('sphere', sphereCloud(2, 40)), options);
+    const second = Morpho.evolve(Morpho.TargetShapes.fromPoints('sphere', sphereCloud(2, 40)), options);
     close(first.best().fitness, second.best().fitness, 1e-9);
 });
 
 test('fromPoints builds a target from JSON triples and objects', () => {
     const shape = Morpho.TargetShapes.fromPoints('my-line', [[0, 0, 0], [1, 0, 0], { x: 2, y: 0, z: 0 }]);
     assert(shape.name === 'my-line', 'name mismatch');
-    const points = shape.samplePoints(999);
+    const points = shape.points;
     assert(points.length === 3, `expected 3 points, got ${points.length}`);
     assert(points[2].x === 2 && points[2].y === 0 && points[2].z === 0, 'point not converted');
 });
@@ -258,7 +277,7 @@ test('scaled multiplies every sampled point', () => {
     const unit = Morpho.TargetShapes.fromPoints('unit', [[1, 0, 0], [0, 0, 1]]);
     const scaled = Morpho.TargetShapes.scaled(unit, 10);
     assert(scaled.name === 'unit', 'scaled shape lost its name');
-    const points = scaled.samplePoints(2);
+    const points = scaled.points;
     close(points[0].x, 10, 1e-9);
     close(points[1].z, 10, 1e-9);
 });
@@ -266,7 +285,7 @@ test('scaled multiplies every sampled point', () => {
 test('fitness works against a scaled point-cloud target', () => {
     const shape = Morpho.TargetShapes.scaled(
         Morpho.TargetShapes.fromPoints('line', [[0, 0, 0], [1, 0, 0], [2, 0, 0]]), 10);
-    const points = shape.samplePoints(3);
+    const points = shape.points;
     const onTarget = [{ x: 0, y: 0, z: 0 }, { x: 10, y: 0, z: 0 }, { x: 20, y: 0, z: 0 }];
     const offTarget = [{ x: 0, y: 0, z: 0 }];
     const good = Morpho.Fitness.evaluate(onTarget, points, 0, 0.8);
