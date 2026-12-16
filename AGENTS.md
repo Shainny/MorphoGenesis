@@ -100,7 +100,7 @@ This AGENTS.md is the authoritative in-repository copy and must be kept in sync.
   viewer).
 - Keep targets as plain point clouds everywhere: the engines never build a
   shape from a name, only `scripts/generate-targets.mjs` turns a shape name
-  (sphere, box, cylinder) into a normalized target file.
+  (sphere, box, cylinder, star) into a normalized target file.
 
 ## Do not
 

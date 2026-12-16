@@ -14,6 +14,11 @@
             "name": "cylinder",
             "label": "Cylinder (lateral surface)",
             "file": "cylinder.json"
+        },
+        {
+            "name": "star",
+            "label": "Star (5 points, thick center)",
+            "file": "star.json"
         }
     ]
 }
