@@ -8,9 +8,18 @@ namespace Morphogenesis.Tests;
 
 public class ServerTests
 {
-    private static HttpResponse HandleApi(string method, string path, string? body)
+    private static HttpResponse HandleApi(string method, string path, string? body = null)
     {
         var router = new ApiRouter("viewer", "engine");
+        return Send(router, method, path, body);
+    }
+
+    /*
+     * Stateful endpoints (/api/evolution/*) hold their state in the router,
+     * so tests must reuse one router instance across their calls.
+     */
+    private static HttpResponse Send(ApiRouter router, string method, string path, string? body = null)
+    {
         return router.Handle(new HttpRequest
         {
             Method = method,
@@ -179,12 +188,13 @@ public class ServerTests
             }
             """;
 
-        Assert.Equal(200, HandleApi("POST", "/api/evolution/start", body).StatusCode);
-        HandleApi("POST", "/api/evolution/stop", null);
+        var router = new ApiRouter("viewer", "engine");
+        Assert.Equal(200, Send(router, "POST", "/api/evolution/start", body).StatusCode);
+        Send(router, "POST", "/api/evolution/stop");
         int attempts = 0;
         while (attempts < 500)
         {
-            HttpResponse status = HandleApi("GET", "/api/evolution/status", null);
+            HttpResponse status = Send(router, "GET", "/api/evolution/status");
             string json = Encoding.UTF8.GetString(status.Body);
             if (json.Contains("\"status\":\"finished\"") || json.Contains("\"status\":\"stopped\""))
             {
