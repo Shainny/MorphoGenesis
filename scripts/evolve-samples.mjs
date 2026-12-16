@@ -1,5 +1,5 @@
 /*
- * Regenerates the evolved example genomes shipped in samples/:
+ * Regenerates the evolved example genomes shipped in samples/genomes/:
  *   node scripts/evolve-samples.mjs
  * Adjust the options below for longer, better evolutions.
  */
@@ -42,7 +42,7 @@ for (const job of jobs) {
     const runner = Morpho.evolve(job.target, job.options);
     console.log('  fitness', runner.history[0].toFixed(4), '->', runner.best().fitness.toFixed(4));
     writeFileSync(
-        join(root, 'samples', job.file),
+        join(root, 'samples/genomes', job.file),
         Morpho.Genome.toJson(runner.best().genome) + '\n');
 }
-console.log('Samples written to samples/.');
+console.log('Samples written to samples/genomes/.');

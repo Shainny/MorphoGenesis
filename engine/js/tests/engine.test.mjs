@@ -246,5 +246,33 @@ test('same seed gives same evolution', () => {
     close(first.best().fitness, second.best().fitness, 1e-9);
 });
 
+test('fromPoints builds a target from JSON triples and objects', () => {
+    const shape = Morpho.TargetShapes.fromPoints('my-line', [[0, 0, 0], [1, 0, 0], { x: 2, y: 0, z: 0 }]);
+    assert(shape.name === 'my-line', 'name mismatch');
+    const points = shape.samplePoints(999);
+    assert(points.length === 3, `expected 3 points, got ${points.length}`);
+    assert(points[2].x === 2 && points[2].y === 0 && points[2].z === 0, 'point not converted');
+});
+
+test('scaled multiplies every sampled point', () => {
+    const unit = Morpho.TargetShapes.fromPoints('unit', [[1, 0, 0], [0, 0, 1]]);
+    const scaled = Morpho.TargetShapes.scaled(unit, 10);
+    assert(scaled.name === 'unit', 'scaled shape lost its name');
+    const points = scaled.samplePoints(2);
+    close(points[0].x, 10, 1e-9);
+    close(points[1].z, 10, 1e-9);
+});
+
+test('fitness works against a scaled point-cloud target', () => {
+    const shape = Morpho.TargetShapes.scaled(
+        Morpho.TargetShapes.fromPoints('line', [[0, 0, 0], [1, 0, 0], [2, 0, 0]]), 10);
+    const points = shape.samplePoints(3);
+    const onTarget = [{ x: 0, y: 0, z: 0 }, { x: 10, y: 0, z: 0 }, { x: 20, y: 0, z: 0 }];
+    const offTarget = [{ x: 0, y: 0, z: 0 }];
+    const good = Morpho.Fitness.evaluate(onTarget, points, 0, 0.8);
+    const bad = Morpho.Fitness.evaluate(offTarget, points, 0, 0.8);
+    assert(good < bad, `expected on-target cluster to score better: ${good} vs ${bad}`);
+});
+
 console.log(failures === 0 ? '\nAll tests passed.' : `\n${failures} test(s) failed.`);
 process.exit(failures === 0 ? 0 : 1);

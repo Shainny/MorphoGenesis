@@ -11,9 +11,10 @@ Web viewer for the Morphogenesis engines with **no build step**: open
 | `index.html` | Full UI (3D canvas + control panel), styles included |
 | `js/viewer3d.js` | Orthographic 3D rendering on a 2D canvas (orbit, pinch zoom, depth sorting) |
 | `js/samples.js` | Generated embedded fallback of the sample genomes (for `file://`) |
+| `js/targets.js` | Generated embedded fallback of the sample target shapes (for `file://`) |
 | `js/app.js` | UI wiring (engine selection, play/step, target, GA, import/export) |
 | `../engine/js/` | The JS engine scripts loaded by the page (see `engine/js/README.md`) |
-| `../samples/*.json` | Example genomes, one human-readable file per genome (single source of truth) |
+| `../samples/` | Example genomes (`samples/genomes/`) and target shapes (`samples/targets/`), single source of truth |
 
 ## How it works
 
@@ -30,10 +31,19 @@ Web viewer for the Morphogenesis engines with **no build step**: open
     thread), so the fitness chart updates generation by generation and
     "Use best" loads the server's best genome once the run is over.
   From `file://` (or any static hosting) only the JS engine is available.
-- Sample genomes are fetched live from `../samples/` (one JSON file per
-  genome, listed in `samples/manifest.json`). When the page is opened from
-  `file://` - where `fetch()` is unavailable in most browsers - the
-  generated embedded fallback `js/samples.js` is used instead.
+- Sample genomes are fetched live from `../samples/genomes/` (one JSON file
+  per genome, listed in `samples/genomes/manifest.json`). When the page is
+  opened from `file://` - where `fetch()` is unavailable in most browsers -
+  the generated embedded fallback `js/samples.js` is used instead.
+- **Target shapes** are picked in the Target section: the select lists the
+  normalized shapes of `../samples/targets/` (fallback `js/targets.js` from
+  `file://`), and "Custom (imported)" loads a user-written target JSON
+  (`morphogenesis.target` v1). Sample targets are normalized to [-1, 1];
+  the **Scale** input (default 10) stretches them to the simulation space,
+  so the same file can be evaluated at any size. With the C# engine the
+  selected target is sent to the server with each request
+  (`target: {points, scale}`); with the JS engine it is scaled locally via
+  `Morpho.TargetShapes.scaled`.
 - Divisions follow the collision rule: a division into an occupied position
   is cancelled and the dividing cell stops dividing for good (cells are
   processed in creation order; children become obstacles immediately).

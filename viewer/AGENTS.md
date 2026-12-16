@@ -6,8 +6,9 @@
 |---|---|
 | Page + styles | `index.html` |
 | 3D canvas renderer | `js/viewer3d.js` |
-| Sample genomes (source of truth) | `../samples/*.json`, listed in `../samples/manifest.json`; the viewer fetches them live |
-| Embedded samples fallback | `js/samples.js` (generated: `node scripts/generate-samples.mjs` - do not edit) |
+| Sample genomes (source of truth) | `../samples/genomes/*.json`, listed in `../samples/genomes/manifest.json`; the viewer fetches them live |
+| Sample target shapes (source of truth) | `../samples/targets/*.json` (normalized `morphogenesis.target` v1), listed in `../samples/targets/manifest.json`; the viewer fetches them live |
+| Embedded fallbacks | `js/samples.js` and `js/targets.js` (generated: `node scripts/generate-samples.mjs` / `node scripts/generate-targets.mjs` - do not edit) |
 | UI wiring (engine selection, play/step, target, GA) | `js/app.js` |
 | Engine scripts loaded by the page | `../engine/js/` (docs there) |
 | Evolved example genomes | `../samples/*-evolved.json` (regenerate: `node scripts/evolve-samples.mjs`) |
@@ -21,6 +22,11 @@
 - Keep the C#-engine path stateless on the viewer side: one
   `POST /api/simulate` per genome/cycles/target change, playback by slicing
   the returned cells on their birth cycle.
+- Send targets to the server as normalized point clouds plus the scale
+  (`target: {points, scale}`); apply the scale locally (via
+  `Morpho.TargetShapes.scaled`) only in the JS engine path.
+- Keep imported targets client-side only: a user-imported target JSON is
+  held in memory ("custom" entry), never written back into `samples/`.
 - Keep the remote evolution polling-driven: commands (`/api/evolution/start`,
   `/stop`) are fire-and-forget, progress comes from polling
   `/api/evolution/status` at a low rate (150 ms), never per frame.

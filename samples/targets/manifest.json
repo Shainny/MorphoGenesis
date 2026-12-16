@@ -1,0 +1,19 @@
+{
+    "targets": [
+        {
+            "name": "sphere",
+            "label": "Sphere (surface)",
+            "file": "sphere.json"
+        },
+        {
+            "name": "box",
+            "label": "Box (surface)",
+            "file": "box.json"
+        },
+        {
+            "name": "cylinder",
+            "label": "Cylinder (lateral surface)",
+            "file": "cylinder.json"
+        }
+    ]
+}

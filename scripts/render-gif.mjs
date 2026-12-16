@@ -9,7 +9,7 @@
  * with a built-in LZW round-trip self-check.
  *
  * Output: docs/star-growth.gif (embedded in the root README). The animated
- * sample is samples/star.json.
+ * sample is samples/genomes/star.json.
  */
 import { createRequire } from 'module';
 import { readFileSync, writeFileSync } from 'fs';
@@ -419,7 +419,7 @@ function main() {
     lzwSelfTest();
 
     const genome = Morpho.Genome.fromJson(
-        JSON.parse(readFileSync(join(root, 'samples/star.json'), 'utf8')));
+        JSON.parse(readFileSync(join(root, 'samples/genomes/star.json'), 'utf8')));
     const snapshots = collectSnapshots(genome);
     console.log(`star sample: ${snapshots.length} growth cycles, ${snapshots[snapshots.length - 1].cells.length} cells`);
 

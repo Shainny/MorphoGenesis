@@ -16,7 +16,7 @@ namespace Morphogenesis.Console;
 ///             (development and evolution)
 ///
 /// Examples (run from the repository root):
-///   dotnet run --project engine/csharp/Morphogenesis.Console -- simulate --genome samples/sphere-evolved.json --cycles 40 --out cells.json
+///   dotnet run --project engine/csharp/Morphogenesis.Console -- simulate --genome samples/genomes/sphere-evolved.json --cycles 40 --out cells.json
 ///   dotnet run --project engine/csharp/Morphogenesis.Console -- evolve --target sphere --size 5 --generations 150 --out best.json
 ///   dotnet run --project engine/csharp/Morphogenesis.Console -- serve --port 8080
 /// </summary>

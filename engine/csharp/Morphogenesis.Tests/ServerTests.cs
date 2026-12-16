@@ -105,6 +105,94 @@ public class ServerTests
     }
 
     [Fact]
+    public void SimulateAcceptsAPointCloudTargetWithScale()
+    {
+        string body = """
+            {
+                "genome": {
+                    "format": "morphogenesis.genome",
+                    "version": 1,
+                    "name": "chain",
+                    "cellSpacing": 1.0,
+                    "genes": [
+                        { "direction": [1, 0, 0], "startIndex": 1, "divisions": 1 },
+                        { "direction": [1, 0, 0], "startIndex": 2, "divisions": 1 },
+                        { "direction": [1, 0, 0], "startIndex": 2, "divisions": 0 }
+                    ]
+                },
+                "maxCycles": 5,
+                "target": {
+                    "name": "my-line",
+                    "points": [[0, 0, 0], [1, 0, 0], [2, 0, 0]],
+                    "scale": 1
+                }
+            }
+            """;
+
+        HttpResponse response = HandleApi("POST", "/api/simulate", body);
+
+        Assert.Equal(200, response.StatusCode);
+        string json = Encoding.UTF8.GetString(response.Body);
+        Assert.Contains("\"fitness\":", json);
+        Assert.DoesNotContain("\"fitness\":null", json);
+    }
+
+    [Fact]
+    public void SimulateRejectsAnInvalidPointCloudTarget()
+    {
+        string genome = """
+            {
+                "format": "morphogenesis.genome",
+                "version": 1,
+                "name": "chain",
+                "cellSpacing": 1.0,
+                "genes": [{ "direction": [1, 0, 0], "startIndex": 0, "divisions": 0 }]
+            }
+            """;
+        Assert.Equal(400, HandleApi("POST", "/api/simulate", $"{{ \"genome\": {genome}, \"target\": {{ \"points\": [[0, 0]] }} }}").StatusCode);
+        Assert.Equal(400, HandleApi("POST", "/api/simulate", $"{{ \"genome\": {genome}, \"target\": {{ \"points\": [] }} }}").StatusCode);
+        Assert.Equal(400, HandleApi("POST", "/api/simulate", $"{{ \"genome\": {genome}, \"target\": {{ \"points\": [[0, 0, \"x\"]] }} }}").StatusCode);
+        Assert.Equal(400, HandleApi("POST", "/api/simulate", $"{{ \"genome\": {genome}, \"target\": {{ \"points\": [[0, 0, 0]], \"scale\": -1 }} }}").StatusCode);
+    }
+
+    [Fact]
+    public void EvolutionAcceptsAPointCloudTarget()
+    {
+        string body = """
+            {
+                "target": {
+                    "name": "my-line",
+                    "points": [[0, 0, 0], [1, 0, 0]],
+                    "scale": 1
+                },
+                "populationSize": 6,
+                "generations": 2,
+                "genomeLength": 3,
+                "maxCycles": 6,
+                "maxCells": 100,
+                "seed": 5
+            }
+            """;
+
+        Assert.Equal(200, HandleApi("POST", "/api/evolution/start", body).StatusCode);
+        HandleApi("POST", "/api/evolution/stop");
+        int attempts = 0;
+        while (attempts < 500)
+        {
+            HttpResponse status = HandleApi("GET", "/api/evolution/status", null);
+            string json = Encoding.UTF8.GetString(status.Body);
+            if (json.Contains("\"status\":\"finished\"") || json.Contains("\"status\":\"stopped\""))
+            {
+                Assert.True(true);
+                return;
+            }
+            Thread.Sleep(20);
+            attempts++;
+        }
+        Assert.Fail("Evolution did not finish after a point-cloud target start.");
+    }
+
+    [Fact]
     public async Task ServerServesApiAndStaticFilesOverTcp()
     {
         string root = Path.Combine(Path.GetTempPath(), "morphogenesis-server-tests-" + Guid.NewGuid().ToString("N"));

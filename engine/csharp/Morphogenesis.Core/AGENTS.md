@@ -12,7 +12,7 @@
 | Development engine | `Simulation/Simulation.cs` |
 | Collision detection (occupancy grid) | `Simulation/OccupancyGrid.cs` |
 | Run bounds | `Simulation/SimulationOptions.cs` |
-| Target shape samplers | `Evolution/TargetShapes.cs` |
+| Target shapes (parametric samplers, point clusters, scaling) | `Evolution/TargetShapes.cs` |
 | Fitness score (development penalties) | `Evolution/Fitness.cs` |
 | GA options/result | `Evolution/GaOptions.cs` |
 | Genetic algorithm | `Evolution/GeneticAlgorithm.cs` |
