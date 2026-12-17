@@ -65,7 +65,6 @@
             evolveDirectionJitter: document.getElementById('evolve-direction-jitter'),
             evolveElites: document.getElementById('evolve-elites'),
             evolveTournament: document.getElementById('evolve-tournament'),
-            evolveCellBudget: document.getElementById('evolve-cell-budget'),
             evolveSeed: document.getElementById('evolve-seed'),
             evolveBlockedPenalty: document.getElementById('evolve-blocked-penalty'),
             evolveUnexpressedPenalty: document.getElementById('evolve-unexpressed-penalty'),
@@ -686,8 +685,10 @@
                 mutationRate: parseFloat(elements.evolveMutationRate.value) || 0,
                 directionPerturbation: parseFloat(elements.evolveDirectionJitter.value) || 0,
                 eliteCount: parseInt(elements.evolveElites.value, 10) || 0,
-                tournamentSize: parseInt(elements.evolveTournament.value, 10) || 3,
-                maxCells: parseInt(elements.evolveCellBudget.value, 10) || 600
+                tournamentSize: parseInt(elements.evolveTournament.value, 10) || 3
+                /* maxCells is intentionally not exposed: the GA cell budget
+                 * is computed from the target scale; maxCells only stays an
+                 * internal floor in the engines. */
             };
         }
 
@@ -701,8 +702,8 @@
                     points: target.points,
                     scale: parseScaleInput()
                 },
-                populationSize: parseInt(elements.evolvePopulation.value, 10) || 80,
-                generations: parseInt(elements.evolveGenerations.value, 10) || 120,
+                populationSize: parseInt(elements.evolvePopulation.value, 10) || 100,
+                generations: parseInt(elements.evolveGenerations.value, 10) || 150,
                 maxCycles: evolveCycles(),
                 genomeLength: parseInt(elements.evolveGenes.value, 10) || 24,
                 seed: parseInt(elements.evolveSeed.value, 10) || 1234,
@@ -711,7 +712,6 @@
                 directionPerturbation: evolveOptions().directionPerturbation,
                 eliteCount: evolveOptions().eliteCount,
                 tournamentSize: evolveOptions().tournamentSize,
-                maxCells: evolveOptions().maxCells,
                 blockedDivisionPenalty: currentPenalties().blockedDivisionPenalty,
                 unexpressedGenePenalty: currentPenalties().unexpressedGenePenalty,
                 runawayGrowthPenalty: currentPenalties().runawayGrowthPenalty
@@ -797,8 +797,8 @@
             stopEvolution();
             stopPlaying();
             var options = Morpho.GaOptions();
-            options.populationSize = parseInt(elements.evolvePopulation.value, 10) || 80;
-            options.generations = parseInt(elements.evolveGenerations.value, 10) || 120;
+            options.populationSize = parseInt(elements.evolvePopulation.value, 10) || 100;
+            options.generations = parseInt(elements.evolveGenerations.value, 10) || 150;
             options.maxCycles = evolveCycles();
             options.genomeLength = parseInt(elements.evolveGenes.value, 10) || 24;
             options.seed = parseInt(elements.evolveSeed.value, 10) || 1234;
@@ -808,7 +808,8 @@
             options.directionPerturbation = numbers.directionPerturbation;
             options.eliteCount = numbers.eliteCount;
             options.tournamentSize = numbers.tournamentSize;
-            options.maxCells = numbers.maxCells;
+            /* options.maxCells keeps the JS GaOptions default (floor); the
+             * cell budget is computed from the target scale. */
             var penalties = currentPenalties();
             options.blockedDivisionPenalty = penalties.blockedDivisionPenalty;
             options.unexpressedGenePenalty = penalties.unexpressedGenePenalty;

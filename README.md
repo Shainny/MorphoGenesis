@@ -155,7 +155,8 @@ Open `viewer/index.html` in a browser (works on Android too, directly from
 - the genetic algorithm running in the browser, with every parameter
   configurable (population, generations, development cycles, genes per
   genome, max divisions per gene, mutation rate, direction jitter, elites,
-  tournament size, min cell budget, seed, the three fitness penalties), a
+  tournament size, seed, the three fitness penalties - the same defaults as
+  the C# engine; the cell budget is computed from the target scale), a
   fitness chart, and a button to reuse the best genome;
 - an engine selector: run both the developments and the evolution either
   with the in-browser JS engine or with the C# engine when the viewer is

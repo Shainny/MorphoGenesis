@@ -69,9 +69,11 @@ Web viewer for the Morphogenesis engines with **no build step**: open
   fitness chart updates live. Every GA parameter is configurable in the
   Evolution section: population, generations, development cycles, genes per
   genome, max divisions per gene, mutation rate, direction jitter, elites,
-  tournament size, min cell budget (the budget floor that the target-scale
-  adaptation raises), seed and the three fitness penalties (blocked
-  divisions, unexpressed genes, runaway growth). "Use best" activates as soon as the
+  tournament size, seed and the three fitness penalties (blocked divisions,
+  unexpressed genes, runaway growth) - the same defaults as the C# engine
+  (`GaOptions`). The cell budget is not a knob: it is computed from the
+  target scale (roughly `1.2 * 4*pi*R^2` cells, hard cap 32768), so compact
+  shapes stay reachable at any scale. "Use best" activates as soon as the
   first generation is evaluated and loads the current best genome into the
   Development view, even if the evolution was stopped early. With the C#
   engine the same controls drive the server-side GA (see above) and "Use

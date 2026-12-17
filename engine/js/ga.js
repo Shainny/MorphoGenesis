@@ -13,8 +13,8 @@
     Morpho.GaOptions = function () {
         return {
             genomeLength: 24,
-            populationSize: 80,
-            generations: 120,
+            populationSize: 100,
+            generations: 150,
             maxCycles: 48,
             maxCells: 600,
             maxDivisions: 6,
