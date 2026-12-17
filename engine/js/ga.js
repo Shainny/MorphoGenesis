@@ -58,10 +58,32 @@
         return new Morpho.Genome(name, 1.0, genes);
     }
 
-    function develop(genome, options) {
+    /*
+     * The cell budget adapts to the target size, not the other way round:
+     * a target of effective radius R (normalized clouds grown by the scale,
+     * cell spacing 1 - the GA never mutates the spacing) needs roughly
+     * 4*pi*R^2 cells to cover its surface, so the effective budget is the
+     * configured maxCells floor raised to that estimate (capped for memory
+     * safety). Without this, large-scaled targets cannot be covered:
+     * developments never stop naturally and the fitness rewards sparse
+     * branching shapes instead of compact ones (see issue #18).
+     */
+    var CELL_BUDGET_SLACK = 1.2;
+    var HARD_CELL_BUDGET_CAP = 32768;
+
+    function targetCellBudget(targetPoints, configuredMaxCells) {
+        var radius = 0;
+        for (var i = 0; i < targetPoints.length; i++) {
+            radius = Math.max(radius, Morpho.Vec3.length(targetPoints[i]));
+        }
+        var estimate = Math.ceil(CELL_BUDGET_SLACK * 4 * Math.PI * radius * radius);
+        return Math.min(Math.max(configuredMaxCells, estimate), HARD_CELL_BUDGET_CAP);
+    }
+
+    function develop(genome, options, maxCells) {
         return new Morpho.Simulation().run(genome, {
             maxCycles: options.maxCycles,
-            maxCells: options.maxCells
+            maxCells: maxCells
         });
     }
 
@@ -83,6 +105,7 @@
         }
         var rng = new Morpho.Rng(options.seed);
         var targetPoints = target.points;
+        var cellBudget = targetCellBudget(targetPoints, options.maxCells);
         var population = [];
         var history = [];
         var generation = 0;
@@ -95,7 +118,7 @@
 
         function evaluateAll() {
             for (var j = 0; j < population.length; j++) {
-                var development = develop(population[j].genome, options);
+                var development = develop(population[j].genome, options, cellBudget);
                 population[j].fitness = Morpho.Fitness.evaluateDevelopment(
                     development,
                     population[j].genome,
@@ -186,6 +209,11 @@
         };
         this.best = function () {
             return population[0];
+        };
+        /* Cell budget actually used (configured maxCells raised to what the
+         * target scale requires); exposed for tests and the viewer. */
+        this.maxCells = function () {
+            return cellBudget;
         };
         this.history = history;
         this.targetPoints = targetPoints;

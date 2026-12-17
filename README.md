@@ -127,7 +127,7 @@ dotnet test  engine/csharp/Morphogenesis.sln
 dotnet run --project engine/csharp/Morphogenesis.Console -- simulate --genome samples/genomes/sphere-evolved.json --cycles 40 --out cells.json
 
 # Evolve toward a target shape (morphogenesis.target v1 JSON)
-dotnet run --project engine/csharp/Morphogenesis.Console -- evolve --target samples/targets/sphere.json --scale 10 --population 80 --generations 150 --out best-genome.json
+dotnet run --project engine/csharp/Morphogenesis.Console -- evolve --target samples/targets/sphere.json --scale 5 --population 80 --generations 150 --out best-genome.json
 
 # Serve the viewer on localhost with the C# engine as its backend
 # (then open http://localhost:8080/ and pick "C# (server)" in the viewer)
@@ -150,7 +150,7 @@ Open `viewer/index.html` in a browser (works on Android too, directly from
 - drag to rotate, wheel or pinch to zoom;
 - target shapes picked from `samples/targets/` or imported as JSON (human
   editable, normalized to [-1, 1] and stretched by a configurable scale,
-  default 10), with live fitness;
+  default 5), with live fitness;
 - genome import/export as JSON;
 - the genetic algorithm running in the browser, with every parameter
   configurable (population, generations, development cycles, genes per

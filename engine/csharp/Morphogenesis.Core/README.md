@@ -44,7 +44,11 @@ external dependencies).
   `Evolve(progress)` with early-stop callback. Individual evaluations are
   run in parallel (`Parallel.For`, one self-contained simulation per
   individual, results written per index) while staying deterministic: the
-  RNG is only used by selection/mutation, never during evaluation.
+  RNG is only used by selection/mutation, never during evaluation. The cell
+  budget adapts to the target scale: `GaOptions.MaxCells` is a floor, raised
+  to roughly `1.2 * 4*pi*R^2` (target effective radius R, cell spacing 1,
+  hard cap 32768) so compact shapes stay reachable at larger scales
+  (`GeneticAlgorithm.EffectiveMaxCells`, issue #18).
 
 ## Rules to respect
 

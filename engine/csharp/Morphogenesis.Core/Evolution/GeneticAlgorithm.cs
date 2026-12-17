@@ -17,6 +17,16 @@ namespace Morphogenesis.Core.Evolution;
 /// </summary>
 public sealed class GeneticAlgorithm
 {
+    /*
+     * Slack factor and hard cap of the automatic cell budget: a target of
+     * effective radius R (cell spacing 1) needs roughly 4*pi*R^2 cells to be
+     * covered, so the budget estimate is inflated by 20% and never exceeds
+     * the hard cap (memory safety against absurdly large scales).
+     */
+    private const double BudgetSlackFactor = 1.2;
+
+    private const int HardCellBudgetCap = 32768;
+
     private readonly GaOptions _options;
 
     private readonly TargetShape _target;
@@ -24,6 +34,15 @@ public sealed class GeneticAlgorithm
     private readonly List<Vec3> _targetPoints;
 
     private readonly Random _random;
+
+    private readonly int _maxCells;
+
+    /// <summary>
+    /// Cell budget actually used for the developments: the configured
+    /// <see cref="GaOptions.MaxCells"/> raised (if needed) to what the target
+    /// scale requires, so compact shapes stay reachable at larger scales.
+    /// </summary>
+    public int EffectiveMaxCells => _maxCells;
 
     public GeneticAlgorithm(TargetShape target, GaOptions options)
     {
@@ -39,6 +58,7 @@ public sealed class GeneticAlgorithm
         _options = options;
         _random = new Random(options.Seed);
         _targetPoints = new List<Vec3>(target.Points);
+        _maxCells = ComputeCellBudget(_targetPoints, options.MaxCells);
     }
 
     /// <summary>
@@ -135,6 +155,27 @@ public sealed class GeneticAlgorithm
     }
 
     /*
+     * The cell budget adapts to the target size, not the other way round:
+     * a target of radius R (normalized clouds grown by the scale, cell
+     * spacing 1 - the GA never mutates the spacing) needs roughly 4*pi*R^2
+     * cells to cover its surface, so the effective budget is the configured
+     * MaxCells floor raised to that estimate (capped for memory safety).
+     * Without this, large-scaled targets cannot be covered: developments
+     * never stop naturally and the fitness rewards sparse branching shapes
+     * instead of compact ones (see issue #18).
+     */
+    private static int ComputeCellBudget(List<Vec3> points, int configuredMaxCells)
+    {
+        double radius = 0.0;
+        foreach (Vec3 point in points)
+        {
+            radius = Math.Max(radius, point.Length);
+        }
+        int estimate = (int)Math.Ceiling(BudgetSlackFactor * 4.0 * Math.PI * radius * radius);
+        return Math.Min(Math.Max(configuredMaxCells, estimate), HardCellBudgetCap);
+    }
+
+    /*
      * Individuals are evaluated in parallel: every development is fully
      * self-contained (its own Simulation, OccupancyGrid and result) and the
      * RNG is not used during evaluation, so the run stays deterministic.
@@ -145,7 +186,7 @@ public sealed class GeneticAlgorithm
         var options = new SimulationOptions
         {
             MaxCycles = _options.MaxCycles,
-            MaxCells = _options.MaxCells
+            MaxCells = _maxCells
         };
         Parallel.For(0, population.Count, i =>
         {

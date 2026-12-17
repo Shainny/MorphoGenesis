@@ -48,9 +48,14 @@ Web viewer for the Morphogenesis engines with **no build step**: open
   normalized shapes of `../samples/targets/` (fallback `js/targets.js` from
   `file://`), and "Custom (imported)" loads a user-written target JSON
   (`morphogenesis.target` v1). Sample targets are normalized to [-1, 1];
-  the **Scale** input (default 10) stretches them to the simulation space,
-  so the same file can be evaluated at any size. With the C# engine the
-  selected target is sent to the server with each request
+  the **Scale** input (default 5) stretches them to the simulation space,
+  so the same file can be evaluated at any size. The scale directly drives
+  how many cells are needed to cover the target (roughly `4*pi*R^2` cells
+  for a radius `R` at spacing 1) and therefore how much computation each
+  development and each GA generation costs: prefer small scales (3-5) for
+  quick experiments. Large scales stay usable because the GA raises its
+  cell budget to what the target requires (see below). With the C# engine
+  the selected target is sent to the server with each request
   (`target: {points, scale}`); with the JS engine it is scaled locally via
   `Morpho.TargetShapes.scaled`.
 - Divisions follow the collision rule: a division into an occupied position
