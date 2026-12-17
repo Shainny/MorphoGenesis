@@ -43,9 +43,10 @@ evolves genomes whose development approximates a target shape.
    `warnings-baseline/` (`csharp.txt`, `javascript.txt`); each entry pins
    the warning code to its location (`CODE path/file.cs(line)` for C#,
    `TYPE` for Node runtime warnings, which carry no location), so a warning
-   accepted in one place is not silently accepted everywhere. CI annotates
-   every warning missing from the baseline on the run: warnings do not
-   block a PR, they are an indicator of quality degradation.
+   accepted in one place is not silently accepted everywhere. Dedicated CI
+   jobs (one per language, visible as "Check new ... warnings") fail when a
+   warning missing from the baseline appears: to accept a warning, add it to
+   the baseline in the PR, which turns the job green again.
 
 This AGENTS.md is the authoritative in-repository copy and must be kept in sync.
 
@@ -132,4 +133,6 @@ This AGENTS.md is the authoritative in-repository copy and must be kept in sync.
   `/stop`, `/reset` and polls `/api/evolution/status`. There is no
   server-to-browser push (no WebSocket/SSE).
 - The C# build is warning-free and the JS runtime emits no warnings: both
-  baselines in `warnings-baseline/` are empty.
+  baselines in `warnings-baseline/` are empty. New warnings are surfaced by
+  the dedicated CI jobs `Check new C# warnings` and `Check new JS warnings`,
+  which fail until the warning is added to the baseline.
