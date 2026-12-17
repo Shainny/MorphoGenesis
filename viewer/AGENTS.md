@@ -18,10 +18,12 @@
 - Keep the page build-free and framework-free; classic scripts only, so
   `index.html` works from `file://` and on Android browsers.
 - Keep the engine selector honest: the JS engine always works; the C# option
-  is enabled only when `/api/engine-info` answers with `engine: csharp`.
+  is enabled only when `/api/engine-info` answers with `engine: csharp`,
+  and then selected as the default engine.
 - Keep the C#-engine path stateless on the viewer side: one
-  `POST /api/simulate` per genome/cycles/target change, playback by slicing
-  the returned cells on their birth cycle.
+  `POST /api/simulate` per genome/cycles/target/penalty change; each fetch
+  restarts the playback at cycle 0 (play/step/reset slice the returned
+  cells on their birth cycle).
 - Send targets to the server as normalized point clouds plus the scale
   (`target: {points, scale}`); apply the scale locally (via
   `Morpho.TargetShapes.scaled`) only in the JS engine path.

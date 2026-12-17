@@ -41,7 +41,10 @@ external dependencies).
   development does not stop on its own).
 - `Evolution/GaOptions.cs`, `Evolution/GeneticAlgorithm.cs` - the genetic
   algorithm (elitism, tournament, one-point crossover, per-gene mutation) and
-  `Evolve(progress)` with early-stop callback.
+  `Evolve(progress)` with early-stop callback. Individual evaluations are
+  run in parallel (`Parallel.For`, one self-contained simulation per
+  individual, results written per index) while staying deterministic: the
+  RNG is only used by selection/mutation, never during evaluation.
 
 ## Rules to respect
 

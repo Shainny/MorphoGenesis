@@ -167,6 +167,8 @@ public sealed class ApiRouter
         options.MaxCycles = GetInt(root, "maxCycles", options.MaxCycles);
         options.MaxCells = GetInt(root, "maxCells", options.MaxCells);
         options.BlockedDivisionPenalty = GetDouble(root, "blockedDivisionPenalty", options.BlockedDivisionPenalty);
+        options.UnexpressedGenePenalty = GetDouble(root, "unexpressedGenePenalty", options.UnexpressedGenePenalty);
+        options.RunawayGrowthPenalty = GetDouble(root, "runawayGrowthPenalty", options.RunawayGrowthPenalty);
         options.Seed = GetInt(root, "seed", options.Seed);
         return (target, options);
     }
@@ -302,6 +304,8 @@ public sealed class ApiRouter
             MaxCells = GetInt(root, "maxCells", 8192)
         };
         double blockedPenalty = GetDouble(root, "blockedDivisionPenalty", Fitness.BlockedDivisionPenalty);
+        double unexpressedPenalty = GetDouble(root, "unexpressedGenePenalty", Fitness.UnexpressedGenePenalty);
+        double runawayPenalty = GetDouble(root, "runawayGrowthPenalty", Fitness.RunawayGrowthPenalty);
         TargetShape? target = null;
         if (root.TryGetProperty("target", out JsonElement targetElement)
             && targetElement.ValueKind == JsonValueKind.Object)
@@ -324,8 +328,8 @@ public sealed class ApiRouter
                 genome,
                 target.Points,
                 blockedPenalty,
-                Fitness.UnexpressedGenePenalty,
-                Fitness.RunawayGrowthPenalty);
+                unexpressedPenalty,
+                runawayPenalty);
         }
         return HttpResponse.Json(WriteSimulateResponse(result, fitness));
     }

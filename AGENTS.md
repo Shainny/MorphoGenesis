@@ -123,7 +123,8 @@ This AGENTS.md is the authoritative in-repository copy and must be kept in sync.
   the JS port passes its Node suite (19/19) on GitHub Actions
   (`.github/workflows/ci.yml`).
 - The server-side GA (`serve` command) runs one evolution at a time on a
-  background thread; the viewer drives it with `/api/evolution/start`,
+  background thread (individual evaluations run in parallel inside the GA,
+  deterministically); the viewer drives it with `/api/evolution/start`,
   `/stop`, `/reset` and polls `/api/evolution/status`. There is no
   server-to-browser push (no WebSocket/SSE).
 - The C# build is warning-free and the JS runtime emits no warnings: both

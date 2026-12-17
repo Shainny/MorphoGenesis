@@ -19,18 +19,27 @@ Web viewer for the Morphogenesis engines with **no build step**: open
 ## How it works
 
 - The page loads the JS engine from `../engine/js/` with plain script tags.
+- **Panel layout**: the Engine section comes first, then two super-groups
+  visually bind the related sections - **Simulation** (Genome +
+  Development) and **Objective** (Target shape + Evolution).
 - **Engine selection**: the Development and Evolution tabs can be driven
   either by the in-browser JS engine or by the C# engine. When the page is
   served by the C# engine itself (`dotnet run --project
   engine/csharp/Morphogenesis.Console -- serve`), the viewer detects it
-  through `/api/engine-info` and enables the "C# (server)" option:
-  - Development is computed by `POST /api/simulate` and played back cycle
-    by cycle from the returned cell birth cycles;
+  through `/api/engine-info`, enables the "C# (server)" option and **makes
+  it the default engine**:
+  - Development is computed by `POST /api/simulate` and replayed cycle by
+    cycle from the returned cell birth cycles: each fetch restarts the
+    playback at cycle 0, and Play / Step / Reset control the replay
+    (Reset refetches the development and replays it);
   - Evolution sends `POST /api/evolution/start` / `/stop` and polls
     `GET /api/evolution/status` (the server runs its GA on a background
     thread), so the fitness chart updates generation by generation and
     "Use best" loads the server's best genome once the run is over.
   From `file://` (or any static hosting) only the JS engine is available.
+- The **Genome select** reflects what is displayed: "Custom" after picking
+  it, "Custom (imported)" for a JSON file import and "Custom (generated)"
+  for a genome produced by the genetic algorithm ("Use best").
 - Sample genomes are fetched live from `../samples/genomes/` (one JSON file
   per genome, listed in `samples/genomes/manifest.json`). When the page is
   opened from `file://` - where `fetch()` is unavailable in most browsers -
@@ -52,8 +61,11 @@ Web viewer for the Morphogenesis engines with **no build step**: open
   encodes depth.
 - Evolution (JS engine) runs in batches of generations through
   `setInterval` (2 generations per tick): the UI stays responsive and the
-  fitness chart updates live. "Use best" activates as soon as the first
-  generation is evaluated and loads the current best genome into the
+  fitness chart updates live. Every GA parameter is configurable in the
+  Evolution section: population, generations, development cycles, genes per
+  genome, seed and the three fitness penalties (blocked divisions,
+  unexpressed genes, runaway growth). "Use best" activates as soon as the
+  first generation is evaluated and loads the current best genome into the
   Development view, even if the evolution was stopped early. With the C#
   engine the same controls drive the server-side GA (see above) and "Use
   best" becomes available once the run is stopped or finished.

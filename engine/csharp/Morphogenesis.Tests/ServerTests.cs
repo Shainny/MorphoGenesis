@@ -55,6 +55,9 @@ public class ServerTests
                 },
                 "maxCycles": 5,
                 "maxCells": 8192,
+                "blockedDivisionPenalty": 0.8,
+                "unexpressedGenePenalty": 0.5,
+                "runawayGrowthPenalty": 1.0,
                 "target": {
                     "name": "sphere",
                     "points": [[0, 0, 3], [3, 0, 0], [0, 3, 0], [0, 0, -3], [-3, 0, 0], [0, -3, 0]],
