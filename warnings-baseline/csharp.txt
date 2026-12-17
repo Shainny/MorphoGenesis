@@ -1,5 +1,6 @@
 # Accepted C# warnings, one per line: CODE path/file.cs(line) - or CODE <no location>
-# when the tooling provides none. CI reports warnings missing from this list as
-# new; they do not block a PR, they are a quality indicator. A warning accepted
-# at one location is not accepted elsewhere. Keep this list short: only warnings
-# already accepted in earlier PRs.
+# when the tooling provides none. The dedicated CI job fails when a warning
+# missing from this list appears; accepting a warning means adding it to this
+# file (code + file + line) in the PR. A warning accepted at one location is
+# not accepted elsewhere. Keep this list short: only warnings already accepted
+# in earlier PRs.

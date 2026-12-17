@@ -19,16 +19,26 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Build
-        run: |
-          set -o pipefail
-          dotnet build engine/csharp/Morphogenesis.sln --configuration Release 2>&1 | tee build.log
+        run: dotnet build engine/csharp/Morphogenesis.sln --configuration Release
 
       - name: Test
         run: dotnet test engine/csharp/Morphogenesis.sln --configuration Release --no-build --verbosity normal
 
-      - name: Report new C# warnings
-        if: always()
+  csharp-warnings:
+    name: Check new C# warnings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Collect warnings
         run: |
+          set -o pipefail
+          dotnet build engine/csharp/Morphogenesis.sln --configuration Release 2>&1 | tee build.log
           grep -oE "[A-Za-z0-9_/.-]+\.cs\([0-9]+,[0-9]+\): warning [A-Z]+[0-9]+" build.log \
             | sed -E "s#^$PWD/##; s/^(.*)\(([0-9]+),[0-9]+\): warning ([A-Z]+[0-9]+)/\3 \1(\2)/" \
             > current-warnings.txt || true
@@ -36,6 +46,9 @@ jobs:
             | grep -oE "warning [A-Z]+[0-9]+" | awk '{print $2" <no location>"}' \
             >> current-warnings.txt || true
           sort -u current-warnings.txt -o current-warnings.txt
+
+      - name: Compare against the baseline
+        run: |
           grep -vE '^\s*(#|$)' warnings-baseline/csharp.txt | sort -u > accepted-warnings.txt || true
           comm -13 accepted-warnings.txt current-warnings.txt > new-warnings.txt
           if [ -s new-warnings.txt ]; then
@@ -44,15 +57,14 @@ jobs:
               echo
               while read -r entry; do echo "- $entry"; done < new-warnings.txt
               echo
-              echo "Warnings do not block the PR; they are a quality indicator."
-              echo "Warnings already accepted in earlier PRs belong in warnings-baseline/csharp.txt (code + file + line)."
+              echo "This job fails on warnings missing from the baseline. To accept one, add it to \`warnings-baseline/csharp.txt\` (code + file + line) in the PR."
             } >> "$GITHUB_STEP_SUMMARY"
             while read -r entry; do
-              echo "::warning::New C# warning: $entry (not in warnings-baseline/csharp.txt) - non-blocking quality indicator"
+              echo "::warning::New C# warning: $entry (not in warnings-baseline/csharp.txt)"
             done < new-warnings.txt
-          else
-            echo "No new C# warnings." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
+          echo "No new C# warnings." >> "$GITHUB_STEP_SUMMARY"
 
   web-engine:
     name: Test JS engine port
@@ -66,10 +78,24 @@ jobs:
           node-version: 20
 
       - name: Run engine tests
-        run: |
-          node engine/js/tests/engine.test.mjs 2> node-warnings.log
+        run: node engine/js/tests/engine.test.mjs
 
-      - name: Report new JS warnings
+  js-warnings:
+    name: Check new JS warnings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Collect warnings
+        run: node engine/js/tests/engine.test.mjs 2> node-warnings.log || exit 1
+        # Keep the collected log even when the tests fail; the comparison below
+        # still reports the warnings seen up to the failure.
+      - name: Compare against the baseline
         if: always()
         run: |
           grep -oE "\(node:[0-9]+\)( \[DEP[0-9]+\])? [A-Za-z]+" node-warnings.log \
@@ -84,12 +110,11 @@ jobs:
               echo
               while read -r entry; do echo "- $entry"; done < new-warnings.txt
               echo
-              echo "Warnings do not block the PR; they are a quality indicator."
-              echo "Warnings already accepted in earlier PRs belong in warnings-baseline/javascript.txt."
+              echo "This job fails on warnings missing from the baseline. To accept one, add it to \`warnings-baseline/javascript.txt\` in the PR."
             } >> "$GITHUB_STEP_SUMMARY"
             while read -r entry; do
-              echo "::warning::New JS runtime warning: $entry (not in warnings-baseline/javascript.txt) - non-blocking quality indicator"
+              echo "::warning::New JS runtime warning: $entry (not in warnings-baseline/javascript.txt)"
             done < new-warnings.txt
-          else
-            echo "No new JS runtime warnings." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
+          echo "No new JS runtime warnings." >> "$GITHUB_STEP_SUMMARY"
