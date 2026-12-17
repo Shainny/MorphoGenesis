@@ -47,8 +47,11 @@ dotnet run --project engine/csharp/Morphogenesis.Console -- serve \
     the three fitness penalty weights `blockedDivisionPenalty`,
     `unexpressedGenePenalty`, `runawayGrowthPenalty`);
   - `POST /api/evolution/start | /stop | /reset` commands the genetic
-    algorithm, which runs on a background thread (start accepts `maxCycles`
-    and the three penalty weights on top of the population options);
+    algorithm, which runs on a background thread (start accepts every GA
+    option: population size, generations, genome length, `maxCycles`,
+    `maxCells` (floor of the target-scale adaptive budget), max divisions,
+    mutation rate, direction perturbation, elite count, tournament size,
+    seed and the three penalty weights);
   - `GET /api/evolution/status` reports the current run (generation, best
     fitness, fitness history and the best genome once the run is over).
 
