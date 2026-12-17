@@ -23,18 +23,22 @@ evolves genomes whose development approximates a target shape.
 1. **Language policy.** Code, comments, documentation, README.md files and
    AGENTS.md files must be written in English. User-facing UI strings should
    be English too unless explicitly decided otherwise.
-2. **AI commit/comment prefix.** Every AI must start its commit messages, PR
-   comment or any message visible inside the git history with its name in
-   brackets, e.g. `[Mistral]`, `[Claude]`, `[Codex]`.
-   Example: `[Mistral] Add collision handling to the simulation`.
-4. **Rebase-based integration.** Branches must be rebased on the latest
+2. **AI attribution prefix.** Every AI must prefix the messages it writes
+   with its **own actual name** in square brackets — an agent named Mistral
+   writes `[Mistral]`, never a generic placeholder such as `[AIName]`. The
+   examples `[Mistral]`, `[Claude]`, `[Codex]` illustrate different agents;
+   they are not placeholders to copy literally. This applies to commit
+   messages, pull request titles, **pull request descriptions**, pull
+   request comments, issue comments and any other message the AI publishes.
+   Example commit: `[Mistral] Add collision handling to the simulation`.
+3. **Rebase-based integration.** Branches must be rebased on the latest
    `main` before a PR is accepted; GitHub's automatic merge does not apply.
    Branches land on `main` through rebase-based integration only -
    fast-forward, or a rebase followed by a squash fast-forward - so the 
    history stays linear: no merge commits. Rebase manually before requesting
    review. Stacked PRs must be rebased onto `main` once their base PR has
    landed.
-5. **No new warnings.** A pull request must not introduce new compiler or
+4. **No new warnings.** A pull request must not introduce new compiler or
    runtime warnings. Accepted warnings are listed per language in
    `warnings-baseline/` (`csharp.txt`, `javascript.txt`); each entry pins
    the warning code to its location (`CODE path/file.cs(line)` for C#,
