@@ -265,6 +265,23 @@ test('same seed gives same evolution', () => {
     close(first.best().fitness, second.best().fitness, 1e-9);
 });
 
+test('cell budget adapts to the target scale', () => {
+    const small = Morpho.evolve(
+        Morpho.TargetShapes.fromPoints('sphere', sphereCloud(3, 60)),
+        { populationSize: 10, generations: 1, maxCells: 600, seed: 1 });
+    assert(small.maxCells() === 600, 'small target should keep the configured budget');
+
+    const large = Morpho.evolve(
+        Morpho.TargetShapes.fromPoints('sphere', sphereCloud(10, 120)),
+        { populationSize: 10, generations: 1, maxCells: 600, seed: 1 });
+    assert(large.maxCells() === 1508, `expected ceil(1.2*4*pi*100) = 1508, got ${large.maxCells()}`);
+
+    const huge = Morpho.evolve(
+        Morpho.TargetShapes.fromPoints('sphere', sphereCloud(100, 120)),
+        { populationSize: 10, generations: 1, maxCells: 600, seed: 1 });
+    assert(huge.maxCells() === 32768, 'budget must stay under the hard cap');
+});
+
 test('fromPoints builds a target from JSON triples and objects', () => {
     const shape = Morpho.TargetShapes.fromPoints('my-line', [[0, 0, 0], [1, 0, 0], { x: 2, y: 0, z: 0 }]);
     assert(shape.name === 'my-line', 'name mismatch');

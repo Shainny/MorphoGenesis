@@ -101,11 +101,16 @@ This AGENTS.md is the authoritative in-repository copy and must be kept in sync.
   project differs from the shared configuration.
 - Keep sample target shapes normalized to [-1, 1] and generated only by
   `scripts/generate-targets.mjs`; the engines apply the scale on top of
-  them (`TargetShape.Scaled` / `TargetShapes.scaled`, default 10 in the
+  them (`TargetShape.Scaled` / `TargetShapes.scaled`, default 5 in the
   viewer).
 - Keep targets as plain point clouds everywhere: the engines never build a
   shape from a name, only `scripts/generate-targets.mjs` turns a shape name
   (sphere, box, cylinder, star) into a normalized target file.
+- Keep the GA cell budget adaptive to the target scale (both engines, same
+  formula): the configured `MaxCells`/`maxCells` is a floor, raised to
+  roughly `1.2 * 4*pi*R^2` (target effective radius R, cell spacing 1,
+  hard cap 32768) so compact shapes stay reachable at larger scales; the
+  scale drives the cell count and the computation cost (issue #18).
 
 ## Do not
 

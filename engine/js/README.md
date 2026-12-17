@@ -12,7 +12,7 @@ under Node (`require`). No dependencies, no build step.
 | `genome.js` | Genome model + JSON import/export (same `morphogenesis.genome` v1 schema as the C# engine) |
 | `simulation.js` | Faithful port of `Morphogenesis.Core.Simulations` (`run` + incremental `step`, collision rule included) |
 | `fitness.js` | Point-cloud target helpers (`fromPoints`, `scaled`) + symmetric fitness with the three development penalties (blocked divisions 0.8, unexpressed genes 0.5, runaway growth 1.0 by default) |
-| `ga.js` | Genetic algorithm with one-generation steps (`GaRunner`) so a UI can animate the search without blocking |
+| `ga.js` | Genetic algorithm with one-generation steps (`GaRunner`) so a UI can animate the search without blocking; the cell budget adapts to the target scale (`runner.maxCells()`, same formula as the C# engine) |
 | `tests/engine.test.mjs` | Node tests mirroring the xUnit suite: `node engine/js/tests/engine.test.mjs` |
 
 The viewer (`viewer/`) loads these files with plain script tags; Node callers

@@ -117,6 +117,30 @@ public class GeneticAlgorithmTests
         Assert.Equal(shapeOnly + 0.5 * 4.0 / 5.0, withoutRunaway, 9);
     }
 
+    [Fact]
+    public void CellBudgetAdaptsToTargetScale()
+    {
+        // A small target stays within the configured budget.
+        var small = new GeneticAlgorithm(
+            new TargetShape("sphere", SphereCloud(3.0, 60)),
+            new GaOptions { MaxCells = 600 });
+        Assert.Equal(600, small.EffectiveMaxCells);
+
+        // A large target raises the budget to roughly 1.2 * 4*pi*R^2.
+        var large = new GeneticAlgorithm(
+            new TargetShape("sphere", SphereCloud(10.0, 120)),
+            new GaOptions { MaxCells = 600 });
+        Assert.Equal(1508, large.EffectiveMaxCells); // ceil(1.2 * 4*pi*100)
+        Assert.True(large.EffectiveMaxCells > 600,
+            "a scale-10 target needs more than the 600-cell floor");
+
+        // The budget never exceeds the hard cap (memory safety).
+        var huge = new GeneticAlgorithm(
+            new TargetShape("sphere", SphereCloud(100.0, 120)),
+            new GaOptions { MaxCells = 600 });
+        Assert.Equal(32768, huge.EffectiveMaxCells);
+    }
+
     private static double FitnessOfRandomIndividual(TargetShape target, GaOptions options)
     {
         GaResult randomResult = new GeneticAlgorithm(target, options).Evolve(progress: (_, _) => true);

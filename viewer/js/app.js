@@ -93,7 +93,7 @@
 
         function parseScaleInput() {
             var value = parseFloat(elements.targetScale.value);
-            return isFinite(value) && value > 0 ? value : 10;
+            return isFinite(value) && value > 0 ? value : 5;
         }
 
         function currentTargetPoints() {
