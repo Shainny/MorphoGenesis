@@ -197,10 +197,10 @@
                     remote.development = development;
                     remote.error = false;
                     /*
-                     * Behave like the JS engine: the fetched development is
-                     * only a replay buffer. Show cycle 0 (the root cell) and
-                     * stay paused; play/step advance through the birth
-                     * cycles, reset comes back to cycle 0.
+                     * The fetched development is only a replay buffer: show
+                     * cycle 0 (the root cell) and stay paused; play/step
+                     * advance through the birth cycles, reset comes back to
+                     * cycle 0.
                      */
                     remote.displayCycle = 0;
                     render();

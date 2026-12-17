@@ -23,9 +23,8 @@
 - Keep the C#-engine path stateless on the viewer side: one
   `POST /api/simulate` per genome/cycles/target/penalty change; each fetch
   shows the development paused at cycle 0 and only play/step advance
-  through it (reset goes back to cycle 0), matching the JS engine's
-  behavior (play/step/reset slice the returned cells on their birth
-  cycle).
+  through it (reset goes back to cycle 0). Playback never starts on its
+  own: play/step/reset slice the returned cells on their birth cycle.
 - Send targets to the server as normalized point clouds plus the scale
   (`target: {points, scale}`); apply the scale locally (via
   `Morpho.TargetShapes.scaled`) only in the JS engine path.

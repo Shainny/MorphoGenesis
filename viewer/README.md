@@ -29,9 +29,9 @@ Web viewer for the Morphogenesis engines with **no build step**: open
   through `/api/engine-info`, enables the "C# (server)" option and **makes
   it the default engine**:
   - Development is computed by `POST /api/simulate` and replayed cycle by
-    cycle from the returned cell birth cycles, exactly like the JS engine:
-    a fetch (or Reset) shows the organism paused at cycle 0, and only
-    Play / Step grow it through the replay buffer;
+    cycle from the returned cell birth cycles: a fetch (or Reset) shows
+    the organism paused at cycle 0, and only Play / Step grow it through
+    the replay buffer (playback never starts on its own);
   - Evolution sends `POST /api/evolution/start` / `/stop` and polls
     `GET /api/evolution/status` (the server runs its GA on a background
     thread), so the fitness chart updates generation by generation and
