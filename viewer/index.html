@@ -170,7 +170,8 @@
         <section>
             <h2>Engine</h2>
             <label for="engine-select">Development engine</label>
-            <select id="engine-select">
+            <select id="engine-select"
+                    title="Choose which engine runs the simulations: the in-browser JavaScript engine, or the C# engine served by the console 'serve' command (enabled once the server is detected, then selected by default).">
                 <option value="js" selected>JavaScript (browser)</option>
                 <option value="csharp" disabled>C# (server)</option>
             </select>
@@ -182,20 +183,27 @@
             <section>
                 <h2>Genome</h2>
                 <label for="sample-select">Samples</label>
-                <select id="sample-select"></select>
+                <select id="sample-select"
+                        title="Load an example genome from samples/genomes (embedded fallback when the viewer is opened from file://)."></select>
                 <label for="load-file">Import (JSON)</label>
-                <input type="file" id="load-file" accept=".json,application/json">
-                <button id="save-genome">Export genome</button>
+                <input type="file" id="load-file" accept=".json,application/json"
+                       title="Import a genome written as human-readable JSON (morphogenesis.genome v1).">
+                <button id="save-genome"
+                        title="Download the genome currently displayed as a human-readable JSON file.">Export genome</button>
                 <div class="stats"><span id="genome-info">-</span></div>
             </section>
 
             <section>
                 <h2>Development</h2>
-                <button id="play-btn">Play</button>
-                <button id="step-btn">Step +1 cycle</button>
-                <button id="reset-btn">Reset</button>
+                <button id="play-btn"
+                        title="Play the development cycle by cycle (click again to pause).">Play</button>
+                <button id="step-btn"
+                        title="Advance the development by exactly one cycle.">Step +1 cycle</button>
+                <button id="reset-btn"
+                        title="Restart the development at cycle 0 (single root cell) without playing.">Reset</button>
                 <label for="cycles-slider">Max cycles: <span id="cycles-value">40</span></label>
-                <input type="range" id="cycles-slider" min="1" max="120" value="40">
+                <input type="range" id="cycles-slider" min="1" max="120" value="40"
+                       title="Maximum number of development cycles: a development that still has dividing cells stops there.">
                 <div class="stats">
                     <span>cells <b id="cells-count">1</b></span>
                     <span>cycle <b id="cycle-count">0</b></span>
@@ -212,51 +220,72 @@
             <section>
                 <h2>Target shape</h2>
                 <label for="target-select">Shape</label>
-                <select id="target-select">
+                <select id="target-select"
+                        title="Target shape the genetic algorithm approximates. None disables the fitness; Custom (imported) uses a target JSON you imported.">
                     <option value="none" selected>None</option>
                     <option value="custom">Custom (imported)</option>
                 </select>
                 <label for="target-scale">Scale</label>
-                <input type="number" id="target-scale" value="5" min="0.1" step="0.5">
+                <input type="number" id="target-scale" value="5" min="0.1" step="0.5"
+                       title="Stretches the normalized [-1, 1] target to the simulation space. The scale drives how many cells are needed to cover the target (roughly 4*pi*R^2) and therefore the computation cost; small scales (3-5) are best for quick experiments.">
                 <label for="target-file">Import (JSON)</label>
-                <input type="file" id="target-file" accept=".json,application/json">
-                <label><input type="checkbox" id="target-show"> Show target</label>
+                <input type="file" id="target-file" accept=".json,application/json"
+                       title="Import a target shape written as human-readable JSON (morphogenesis.target v1, point cloud normalized to [-1, 1]).">
+                <label><input type="checkbox" id="target-show"
+                       title="Display the target point cloud in the 3D view next to the organism."> Show target</label>
             </section>
 
             <section>
                 <h2>Evolution (genetic algorithm)</h2>
                 <label for="evolve-population">Population</label>
-                <input type="number" id="evolve-population" value="80" min="4">
+                <input type="number" id="evolve-population" value="80" min="4"
+                       title="Number of genomes evaluated per generation. More genomes search better but every generation gets slower.">
                 <label for="evolve-generations">Generations</label>
-                <input type="number" id="evolve-generations" value="120" min="1">
+                <input type="number" id="evolve-generations" value="120" min="1"
+                       title="Number of generations the GA runs before stopping. The best genome so far stays available at any time.">
                 <label for="evolve-cycles">Development cycles</label>
-                <input type="number" id="evolve-cycles" value="48" min="1">
+                <input type="number" id="evolve-cycles" value="48" min="1"
+                       title="Maximum number of development cycles allowed for each genome during the evolution (development depth bound).">
                 <label for="evolve-genes">Genes per genome</label>
-                <input type="number" id="evolve-genes" value="24" min="1">
+                <input type="number" id="evolve-genes" value="24" min="1"
+                       title="Number of genes in every genome of the population (genome length).">
                 <label for="evolve-max-divisions">Max divisions per gene</label>
-                <input type="number" id="evolve-max-divisions" value="6" min="0">
+                <input type="number" id="evolve-max-divisions" value="6" min="0"
+                       title="Highest division count a mutated gene may assign to its child cell. 0 is allowed: genes that give 0 divisions terminate a lineage, which lets developments stop naturally.">
                 <label for="evolve-mutation-rate">Mutation rate</label>
-                <input type="number" id="evolve-mutation-rate" value="0.2" min="0" max="1" step="0.05">
+                <input type="number" id="evolve-mutation-rate" value="0.2" min="0" max="1" step="0.05"
+                       title="Probability (0 to 1) that each gene is mutated when a child genome is created. Higher values explore faster but destabilize good genomes.">
                 <label for="evolve-direction-jitter">Direction jitter</label>
-                <input type="number" id="evolve-direction-jitter" value="0.4" min="0" step="0.1">
+                <input type="number" id="evolve-direction-jitter" value="0.4" min="0" step="0.1"
+                       title="Standard deviation of the Gaussian noise applied to division directions during mutation (independent noise on each axis).">
                 <label for="evolve-elites">Elites</label>
-                <input type="number" id="evolve-elites" value="4" min="0">
+                <input type="number" id="evolve-elites" value="4" min="0"
+                       title="Number of best genomes copied unchanged into the next generation, so the best result never regresses.">
                 <label for="evolve-tournament">Tournament size</label>
-                <input type="number" id="evolve-tournament" value="3" min="2">
+                <input type="number" id="evolve-tournament" value="3" min="2"
+                       title="Number of genomes picked at random per tournament to choose a parent; the best of them wins. Higher values mean stronger selection pressure.">
                 <label for="evolve-cell-budget">Min cell budget</label>
-                <input type="number" id="evolve-cell-budget" value="600" min="1">
+                <input type="number" id="evolve-cell-budget" value="600" min="1"
+                       title="Minimum number of cells allowed per development. The GA raises this floor automatically to cover the target scale (roughly 1.2 * 4*pi*R^2 cells, hard cap 32768) so compact shapes stay reachable.">
                 <label for="evolve-seed">Random seed</label>
-                <input type="number" id="evolve-seed" value="1234">
+                <input type="number" id="evolve-seed" value="1234"
+                       title="Seed of the GA random generator: the same seed with the same options reproduces exactly the same evolution.">
                 <label for="evolve-blocked-penalty">Blocked divisions penalty</label>
-                <input type="number" id="evolve-blocked-penalty" value="0.8" min="0" step="0.1">
+                <input type="number" id="evolve-blocked-penalty" value="0.8" min="0" step="0.1"
+                       title="Fitness weight of divisions cancelled by the collision rule (0 disables the penalty).">
                 <label for="evolve-unexpressed-penalty">Unexpressed genes penalty</label>
-                <input type="number" id="evolve-unexpressed-penalty" value="0.5" min="0" step="0.1">
+                <input type="number" id="evolve-unexpressed-penalty" value="0.5" min="0" step="0.1"
+                       title="Fitness weight of the fraction of genes never read during the development (0 disables the penalty).">
                 <label for="evolve-runaway-penalty">Runaway growth penalty</label>
-                <input type="number" id="evolve-runaway-penalty" value="1" min="0" step="0.1">
+                <input type="number" id="evolve-runaway-penalty" value="1" min="0" step="0.1"
+                       title="Flat fitness penalty applied when a development never stops on its own (hits a bound instead; 0 disables the penalty).">
                 <div class="button-row">
-                    <button id="evolve-run">Run evolution</button>
-                    <button id="evolve-stop" disabled>Stop</button>
-                    <button id="use-best" disabled>Use best</button>
+                    <button id="evolve-run"
+                            title="Start the genetic algorithm on the current target with the options above.">Run evolution</button>
+                    <button id="evolve-stop" disabled
+                            title="Stop the running evolution; the best genome found so far stays available via 'Use best'.">Stop</button>
+                    <button id="use-best" disabled
+                            title="Load the best evolved genome into the Development view.">Use best</button>
                 </div>
                 <div class="stats">
                     <span id="evolve-progress">ready</span>
