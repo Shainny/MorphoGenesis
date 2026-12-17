@@ -197,14 +197,13 @@
                     remote.development = development;
                     remote.error = false;
                     /*
-                     * Replay the growth from cycle 0: play/step advance
-                     * through the birth cycles of the fetched development.
+                     * Behave like the JS engine: the fetched development is
+                     * only a replay buffer. Show cycle 0 (the root cell) and
+                     * stay paused; play/step advance through the birth
+                     * cycles, reset comes back to cycle 0.
                      */
                     remote.displayCycle = 0;
                     render();
-                    if (development.cyclesRun > 0) {
-                        startPlaying();
-                    }
                 })
                 .catch(function () {
                     if (token !== remote.token) {
