@@ -58,9 +58,12 @@
             evolveBest: document.getElementById('evolve-best'),
             evolvePopulation: document.getElementById('evolve-population'),
             evolveGenerations: document.getElementById('evolve-generations'),
+            evolveCycles: document.getElementById('evolve-cycles'),
             evolveGenes: document.getElementById('evolve-genes'),
             evolveSeed: document.getElementById('evolve-seed'),
-            evolveBlockedPenalty: document.getElementById('evolve-blocked-penalty')
+            evolveBlockedPenalty: document.getElementById('evolve-blocked-penalty'),
+            evolveUnexpressedPenalty: document.getElementById('evolve-unexpressed-penalty'),
+            evolveRunawayPenalty: document.getElementById('evolve-runaway-penalty')
         };
 
         function resizeCanvas() {
@@ -107,9 +110,26 @@
             return parseInt(elements.cycles.value, 10);
         }
 
-        function parsePenaltyInput() {
-            var value = parseFloat(elements.evolveBlockedPenalty.value);
-            return isFinite(value) && value >= 0 ? value : Morpho.Fitness.blockedDivisionPenalty;
+        function parseNumberInput(element, fallback) {
+            var value = parseFloat(element.value);
+            return isFinite(value) && value >= 0 ? value : fallback;
+        }
+
+        /* All three fitness penalty weights, as configured in the Evolution box. */
+        function currentPenalties() {
+            return {
+                blockedDivisionPenalty: parseNumberInput(
+                    elements.evolveBlockedPenalty, Morpho.Fitness.blockedDivisionPenalty),
+                unexpressedGenePenalty: parseNumberInput(
+                    elements.evolveUnexpressedPenalty, Morpho.Fitness.unexpressedGenePenalty),
+                runawayGrowthPenalty: parseNumberInput(
+                    elements.evolveRunawayPenalty, Morpho.Fitness.runawayGrowthPenalty)
+            };
+        }
+
+        function evolveCycles() {
+            var value = parseInt(elements.evolveCycles.value, 10);
+            return isFinite(value) && value >= 1 ? value : 48;
         }
 
         function currentCells() {
@@ -138,7 +158,9 @@
                 genome: JSON.parse(Morpho.Genome.toJson(genome)),
                 maxCycles: maxCycles(),
                 maxCells: 8192,
-                blockedDivisionPenalty: parsePenaltyInput()
+                blockedDivisionPenalty: currentPenalties().blockedDivisionPenalty,
+                unexpressedGenePenalty: currentPenalties().unexpressedGenePenalty,
+                runawayGrowthPenalty: currentPenalties().runawayGrowthPenalty
             };
             var target = currentTarget();
             if (target) {
@@ -174,8 +196,15 @@
                     });
                     remote.development = development;
                     remote.error = false;
-                    remote.displayCycle = Math.min(development.cyclesRun, maxCycles());
+                    /*
+                     * Replay the growth from cycle 0: play/step advance
+                     * through the birth cycles of the fetched development.
+                     */
+                    remote.displayCycle = 0;
                     render();
+                    if (development.cyclesRun > 0) {
+                        startPlaying();
+                    }
                 })
                 .catch(function () {
                     if (token !== remote.token) {
@@ -201,8 +230,8 @@
                         if (option) {
                             option.disabled = false;
                         }
-                        elements.engineInfo.textContent =
-                            'C# engine available - select it to develop with the server';
+                        /* The server engine becomes the default when present. */
+                        applyEngineMode('csharp');
                     }
                 })
                 .catch(function () {
@@ -226,9 +255,7 @@
                 elements.expressedCount.textContent =
                     development.expressedGenes + '/' + genome.genes.length;
                 elements.fitnessValue.textContent = Morpho.Fitness
-                    .evaluateDevelopment(development, genome, points, {
-                        blockedDivisionPenalty: parsePenaltyInput()
-                    })
+                    .evaluateDevelopment(development, genome, points, currentPenalties())
                     .toFixed(3);
             } else {
                 elements.expressedCount.textContent = '-';
@@ -285,6 +312,15 @@
             elements.play.textContent = 'Play';
         }
 
+        function startPlaying() {
+            if (playing) {
+                return;
+            }
+            playing = true;
+            elements.play.textContent = 'Pause';
+            playTimer = setInterval(tick, 40);
+        }
+
         function tick() {
             if (engineMode === 'csharp') {
                 var limit = remote.development
@@ -310,9 +346,7 @@
                 stopPlaying();
                 return;
             }
-            playing = true;
-            elements.play.textContent = 'Pause';
-            playTimer = setInterval(tick, 40);
+            startPlaying();
         });
         elements.step.addEventListener('click', function () {
             stopPlaying();
@@ -335,9 +369,26 @@
                 refreshRemoteDevelopment();
             }
         });
-        elements.engineSelect.addEventListener('change', function () {
+        elements.evolveUnexpressedPenalty.addEventListener('change', function () {
+            if (engineMode === 'csharp') {
+                refreshRemoteDevelopment();
+            }
+        });
+        elements.evolveRunawayPenalty.addEventListener('change', function () {
+            if (engineMode === 'csharp') {
+                refreshRemoteDevelopment();
+            }
+        });
+
+        /*
+         * Engine switching: shared by the select listener and the automatic
+         * C# detection (which makes the server engine the default when the
+         * viewer is served by `serve`).
+         */
+        function applyEngineMode(mode) {
             var previousMode = engineMode;
-            engineMode = elements.engineSelect.value;
+            engineMode = mode;
+            elements.engineSelect.value = mode;
             remote.development = null;
             remote.error = false;
             remote.displayCycle = 0;
@@ -360,6 +411,10 @@
             } else {
                 render();
             }
+        }
+
+        elements.engineSelect.addEventListener('change', function () {
+            applyEngineMode(elements.engineSelect.value);
         });
         viewer.onUserMove = function () {
             render();
@@ -391,9 +446,26 @@
             reader.readAsText(file);
         });
 
-        function loadGenomeObject(object) {
+        /*
+         * The "Custom" entry of the genome select reflects what is shown:
+         * plain "Custom" after picking it, "Custom (imported)" for a JSON
+         * file import and "Custom (generated)" for a genome produced by the
+         * genetic algorithm ("Use best").
+         */
+        function setCustomGenomeLabel(suffix) {
+            var option = elements.sampleSelect.querySelector('option[value="custom"]');
+            if (option) {
+                option.textContent = suffix ? 'Custom (' + suffix + ')' : 'Custom';
+            }
+        }
+
+        function loadGenomeObject(object, source) {
             genome = Morpho.Genome.fromJson(object);
             elements.sampleSelect.value = 'custom';
+            setCustomGenomeLabel(
+                source === 'generated' ? 'generated'
+                    : source === 'imported' ? 'imported'
+                        : '');
             resetSimulation();
             updateGenomeInfo();
         }
@@ -527,6 +599,7 @@
         elements.sampleSelect.addEventListener('change', function () {
             var sample = Morpho.Samples[elements.sampleSelect.value];
             if (sample) {
+                setCustomGenomeLabel('');
                 loadGenomeObject(sample.genome);
             }
         });
@@ -539,7 +612,7 @@
             var reader = new FileReader();
             reader.onload = function () {
                 try {
-                    loadGenomeObject(JSON.parse(reader.result));
+                    loadGenomeObject(JSON.parse(reader.result), 'imported');
                 } catch (error) {
                     alert('Invalid genome: ' + error.message);
                 }
@@ -610,9 +683,12 @@
                 },
                 populationSize: parseInt(elements.evolvePopulation.value, 10) || 80,
                 generations: parseInt(elements.evolveGenerations.value, 10) || 120,
+                maxCycles: evolveCycles(),
                 genomeLength: parseInt(elements.evolveGenes.value, 10) || 24,
                 seed: parseInt(elements.evolveSeed.value, 10) || 1234,
-                blockedDivisionPenalty: parsePenaltyInput()
+                blockedDivisionPenalty: currentPenalties().blockedDivisionPenalty,
+                unexpressedGenePenalty: currentPenalties().unexpressedGenePenalty,
+                runawayGrowthPenalty: currentPenalties().runawayGrowthPenalty
             };
             fetch('/api/evolution/start', {
                 method: 'POST',
@@ -697,12 +773,13 @@
             var options = Morpho.GaOptions();
             options.populationSize = parseInt(elements.evolvePopulation.value, 10) || 80;
             options.generations = parseInt(elements.evolveGenerations.value, 10) || 120;
+            options.maxCycles = evolveCycles();
             options.genomeLength = parseInt(elements.evolveGenes.value, 10) || 24;
             options.seed = parseInt(elements.evolveSeed.value, 10) || 1234;
-            options.blockedDivisionPenalty = parseFloat(elements.evolveBlockedPenalty.value);
-            if (!isFinite(options.blockedDivisionPenalty) || options.blockedDivisionPenalty < 0) {
-                options.blockedDivisionPenalty = 0.8;
-            }
+            var penalties = currentPenalties();
+            options.blockedDivisionPenalty = penalties.blockedDivisionPenalty;
+            options.unexpressedGenePenalty = penalties.unexpressedGenePenalty;
+            options.runawayGrowthPenalty = penalties.runawayGrowthPenalty;
             options.maxCells = 600;
             var targetShape = Morpho.TargetShapes.fromPoints(target.name, target.points);
             var scale = parseScaleInput();
@@ -738,14 +815,14 @@
         elements.useBest.addEventListener('click', function () {
             if (engineMode === 'csharp') {
                 if (remote.evolution.best) {
-                    loadGenomeObject(remote.evolution.best);
+                    loadGenomeObject(remote.evolution.best, 'generated');
                 }
                 return;
             }
             if (!runner) {
                 return;
             }
-            loadGenomeObject(JSON.parse(Morpho.Genome.toJson(runner.best().genome)));
+            loadGenomeObject(JSON.parse(Morpho.Genome.toJson(runner.best().genome)), 'generated');
         });
 
         updateGenomeInfo();

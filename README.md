@@ -152,8 +152,10 @@ Open `viewer/index.html` in a browser (works on Android too, directly from
   editable, normalized to [-1, 1] and stretched by a configurable scale,
   default 10), with live fitness;
 - genome import/export as JSON;
-- the genetic algorithm running in the browser, with a fitness chart, and a
-  button to reuse the best genome;
+- the genetic algorithm running in the browser, with every parameter
+  configurable (population, generations, development cycles, genes per
+  genome, seed, the three fitness penalties), a fitness chart, and a button
+  to reuse the best genome;
 - an engine selector: run both the developments and the evolution either
   with the in-browser JS engine or with the C# engine when the viewer is
   served by `Morphogenesis.Console serve` (see above) - with the C# engine

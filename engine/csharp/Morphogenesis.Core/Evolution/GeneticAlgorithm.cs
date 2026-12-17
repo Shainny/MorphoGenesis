@@ -19,8 +19,6 @@ public sealed class GeneticAlgorithm
 {
     private readonly GaOptions _options;
 
-    private readonly Simulation _simulation;
-
     private readonly TargetShape _target;
 
     private readonly List<Vec3> _targetPoints;
@@ -39,7 +37,6 @@ public sealed class GeneticAlgorithm
         }
         _target = target;
         _options = options;
-        _simulation = new Simulation();
         _random = new Random(options.Seed);
         _targetPoints = new List<Vec3>(target.Points);
     }
@@ -137,6 +134,12 @@ public sealed class GeneticAlgorithm
         }
     }
 
+    /*
+     * Individuals are evaluated in parallel: every development is fully
+     * self-contained (its own Simulation, OccupancyGrid and result) and the
+     * RNG is not used during evaluation, so the run stays deterministic.
+     * Results are written per index, never shared.
+     */
     private void Evaluate(List<Individual> population)
     {
         var options = new SimulationOptions
@@ -144,9 +147,10 @@ public sealed class GeneticAlgorithm
             MaxCycles = _options.MaxCycles,
             MaxCells = _options.MaxCells
         };
-        foreach (Individual individual in population)
+        Parallel.For(0, population.Count, i =>
         {
-            SimulationResult result = _simulation.Run(individual.Genome, options);
+            Individual individual = population[i];
+            SimulationResult result = new Simulation().Run(individual.Genome, options);
             individual.Fitness = Fitness.Evaluate(
                 result,
                 individual.Genome,
@@ -154,7 +158,7 @@ public sealed class GeneticAlgorithm
                 _options.BlockedDivisionPenalty,
                 _options.UnexpressedGenePenalty,
                 _options.RunawayGrowthPenalty);
-        }
+        });
     }
 
     private List<Individual> Elites(List<Individual> sortedPopulation)

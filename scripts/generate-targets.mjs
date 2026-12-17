@@ -50,21 +50,6 @@ function distance(a, b) {
     return Math.sqrt(dx * dx + dy * dy + dz * dz);
 }
 
-/*
- * Deterministic PRNG (mulberry32) used by the box sampler, matching
- * engine/js/morpho.js so the shipped files stay stable.
- */
-function rng(seed) {
-    let state = seed >>> 0;
-    return function next() {
-        state = (state + 0x6D2B79F5) >>> 0;
-        let t = state;
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-}
-
 function spherePoints(radius, count) {
     const points = [];
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
@@ -109,25 +94,31 @@ function starPoints(count, innerRatio, domeRadius, domeCount) {
     return outline.concat(spherePoints(domeRadius, domeCount));
 }
 
+/*
+ * Even, RNG-free sampling of a cube surface: every face gets the same
+ * number of points laid out on a cell-centered grid, so the cloud covers
+ * the whole surface uniformly.
+ */
 function boxPoints(size, count) {
-    const random = rng(12345);
     const points = [];
+    const perFace = Math.max(1, Math.floor(count / 6));
+    const cols = Math.ceil(Math.sqrt(perFace));
+    const rows = Math.ceil(perFace / cols);
     const half = size / 2;
-    for (let i = 0; i < count; i++) {
-        const face = i % 6;
-        const u = (random() - 0.5) * size;
-        const v = (random() - 0.5) * size;
-        if (face === 0) {
+    function gridUV(i, j) {
+        return [
+            -half + ((i + 0.5) * size) / cols,
+            -half + ((j + 0.5) * size) / rows
+        ];
+    }
+    for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < rows; j++) {
+            const [u, v] = gridUV(i, j);
             points.push(point(u, v, half));
-        } else if (face === 1) {
             points.push(point(u, v, -half));
-        } else if (face === 2) {
             points.push(point(u, half, v));
-        } else if (face === 3) {
             points.push(point(u, -half, v));
-        } else if (face === 4) {
             points.push(point(half, u, v));
-        } else {
             points.push(point(-half, u, v));
         }
     }

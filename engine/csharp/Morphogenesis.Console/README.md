@@ -43,9 +43,12 @@ dotnet run --project engine/csharp/Morphogenesis.Console -- serve \
   viewer's engine selector):
   - `GET /api/engine-info` identifies the C# engine;
   - `POST /api/simulate` develops a genome and returns cells, development
-    stats and fitness;
+    stats and fitness (optional request fields: `maxCycles`, `maxCells` and
+    the three fitness penalty weights `blockedDivisionPenalty`,
+    `unexpressedGenePenalty`, `runawayGrowthPenalty`);
   - `POST /api/evolution/start | /stop | /reset` commands the genetic
-    algorithm, which runs on a background thread;
+    algorithm, which runs on a background thread (start accepts `maxCycles`
+    and the three penalty weights on top of the population options);
   - `GET /api/evolution/status` reports the current run (generation, best
     fitness, fitness history and the best genome once the run is over).
 

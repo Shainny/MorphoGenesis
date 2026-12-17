@@ -55,6 +55,9 @@ public class EvolutionServerTests
               "genomeLength": {{genomeLength}},
               "maxCycles": 12,
               "maxCells": 200,
+              "blockedDivisionPenalty": 0.8,
+              "unexpressedGenePenalty": 0.5,
+              "runawayGrowthPenalty": 1.0,
               "seed": 7
             }
             """;
