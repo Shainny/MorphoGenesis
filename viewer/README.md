@@ -75,7 +75,9 @@ Web viewer for the Morphogenesis engines with **no build step**: open
   first generation is evaluated and loads the current best genome into the
   Development view, even if the evolution was stopped early. With the C#
   engine the same controls drive the server-side GA (see above) and "Use
-  best" becomes available once the run is stopped or finished.
+  best" becomes available once the run is stopped or finished. Every field
+  of the panel carries a tooltip (hover or long-press) explaining what the
+  parameter does and how it affects the search.
 - The fitness displayed under "Development" is the score of the full
   development of the current genome against the selected target, including
   the three development penalties (collision-blocked divisions, unexpressed
