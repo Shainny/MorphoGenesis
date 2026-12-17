@@ -68,8 +68,10 @@ Web viewer for the Morphogenesis engines with **no build step**: open
   `setInterval` (2 generations per tick): the UI stays responsive and the
   fitness chart updates live. Every GA parameter is configurable in the
   Evolution section: population, generations, development cycles, genes per
-  genome, seed and the three fitness penalties (blocked divisions,
-  unexpressed genes, runaway growth). "Use best" activates as soon as the
+  genome, max divisions per gene, mutation rate, direction jitter, elites,
+  tournament size, min cell budget (the budget floor that the target-scale
+  adaptation raises), seed and the three fitness penalties (blocked
+  divisions, unexpressed genes, runaway growth). "Use best" activates as soon as the
   first generation is evaluated and loads the current best genome into the
   Development view, even if the evolution was stopped early. With the C#
   engine the same controls drive the server-side GA (see above) and "Use

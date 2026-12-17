@@ -166,6 +166,11 @@ public sealed class ApiRouter
         options.GenomeLength = GetInt(root, "genomeLength", options.GenomeLength);
         options.MaxCycles = GetInt(root, "maxCycles", options.MaxCycles);
         options.MaxCells = GetInt(root, "maxCells", options.MaxCells);
+        options.MaxDivisions = GetInt(root, "maxDivisions", options.MaxDivisions);
+        options.MutationRate = GetDouble(root, "mutationRate", options.MutationRate);
+        options.DirectionPerturbation = GetDouble(root, "directionPerturbation", options.DirectionPerturbation);
+        options.EliteCount = GetInt(root, "eliteCount", options.EliteCount);
+        options.TournamentSize = GetInt(root, "tournamentSize", options.TournamentSize);
         options.BlockedDivisionPenalty = GetDouble(root, "blockedDivisionPenalty", options.BlockedDivisionPenalty);
         options.UnexpressedGenePenalty = GetDouble(root, "unexpressedGenePenalty", options.UnexpressedGenePenalty);
         options.RunawayGrowthPenalty = GetDouble(root, "runawayGrowthPenalty", options.RunawayGrowthPenalty);

@@ -60,6 +60,12 @@
             evolveGenerations: document.getElementById('evolve-generations'),
             evolveCycles: document.getElementById('evolve-cycles'),
             evolveGenes: document.getElementById('evolve-genes'),
+            evolveMaxDivisions: document.getElementById('evolve-max-divisions'),
+            evolveMutationRate: document.getElementById('evolve-mutation-rate'),
+            evolveDirectionJitter: document.getElementById('evolve-direction-jitter'),
+            evolveElites: document.getElementById('evolve-elites'),
+            evolveTournament: document.getElementById('evolve-tournament'),
+            evolveCellBudget: document.getElementById('evolve-cell-budget'),
             evolveSeed: document.getElementById('evolve-seed'),
             evolveBlockedPenalty: document.getElementById('evolve-blocked-penalty'),
             evolveUnexpressedPenalty: document.getElementById('evolve-unexpressed-penalty'),
@@ -670,6 +676,21 @@
          * background thread; the viewer sends start/stop commands and polls
          * /api/evolution/status for per-generation progress.
          */
+        /*
+         * Full set of GA options from the Evolution panel, shared by the JS
+         * in-browser runner and the remote /api/evolution/start request.
+         */
+        function evolveOptions() {
+            return {
+                maxDivisions: parseInt(elements.evolveMaxDivisions.value, 10) || 0,
+                mutationRate: parseFloat(elements.evolveMutationRate.value) || 0,
+                directionPerturbation: parseFloat(elements.evolveDirectionJitter.value) || 0,
+                eliteCount: parseInt(elements.evolveElites.value, 10) || 0,
+                tournamentSize: parseInt(elements.evolveTournament.value, 10) || 3,
+                maxCells: parseInt(elements.evolveCellBudget.value, 10) || 600
+            };
+        }
+
         function startRemoteEvolution() {
             stopEvolution();
             stopPlaying();
@@ -685,6 +706,12 @@
                 maxCycles: evolveCycles(),
                 genomeLength: parseInt(elements.evolveGenes.value, 10) || 24,
                 seed: parseInt(elements.evolveSeed.value, 10) || 1234,
+                maxDivisions: evolveOptions().maxDivisions,
+                mutationRate: evolveOptions().mutationRate,
+                directionPerturbation: evolveOptions().directionPerturbation,
+                eliteCount: evolveOptions().eliteCount,
+                tournamentSize: evolveOptions().tournamentSize,
+                maxCells: evolveOptions().maxCells,
                 blockedDivisionPenalty: currentPenalties().blockedDivisionPenalty,
                 unexpressedGenePenalty: currentPenalties().unexpressedGenePenalty,
                 runawayGrowthPenalty: currentPenalties().runawayGrowthPenalty
@@ -775,11 +802,17 @@
             options.maxCycles = evolveCycles();
             options.genomeLength = parseInt(elements.evolveGenes.value, 10) || 24;
             options.seed = parseInt(elements.evolveSeed.value, 10) || 1234;
+            var numbers = evolveOptions();
+            options.maxDivisions = numbers.maxDivisions;
+            options.mutationRate = numbers.mutationRate;
+            options.directionPerturbation = numbers.directionPerturbation;
+            options.eliteCount = numbers.eliteCount;
+            options.tournamentSize = numbers.tournamentSize;
+            options.maxCells = numbers.maxCells;
             var penalties = currentPenalties();
             options.blockedDivisionPenalty = penalties.blockedDivisionPenalty;
             options.unexpressedGenePenalty = penalties.unexpressedGenePenalty;
             options.runawayGrowthPenalty = penalties.runawayGrowthPenalty;
-            options.maxCells = 600;
             var targetShape = Morpho.TargetShapes.fromPoints(target.name, target.points);
             var scale = parseScaleInput();
             runner = new Morpho.GaRunner(
